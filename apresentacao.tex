@@ -1,0 +1,364 @@
+\documentclass[aspectratio=169,9pt]{beamer}
+\usetheme{metropolis}
+\metroset{numbering=fraction, progressbar=frametitle, block=fill}
+
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{appendixnumberbeamer}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathreplacing}
+
+\definecolor{accent}{HTML}{2A6F97}
+\definecolor{rothp}{HTML}{4C72B0}
+\definecolor{hothp}{HTML}{C44E52}
+\setbeamercolor{frametitle}{bg=accent}
+\setbeamercolor{progress bar}{fg=accent}
+\setbeamercolor{alerted text}{fg=accent}
+
+\setbeamerfont{title}{size=\large,series=\bfseries}
+\setbeamerfont{subtitle}{size=\normalsize}
+
+\graphicspath{{figures/}}
+
+\title[HoTHP]{HoTHP: Hyperbolic Rotary Position Embedding-based\\ Transformer Hawkes Process for Length Extrapolation}
+\author[H. R. Soares]{Hugo Ramos Soares, César Lincoln C. Mattos, João P. P. Gomes}
+\institute[UFC]{Department of Computing, Federal University of Ceará (UFC), Fortaleza, Brazil}
+\date{BRACIS 2026}
+
+\begin{document}
+
+% ---------------------------------------------------------------- 1
+\begin{frame}[shrink=12]
+  \titlepage
+\end{frame}
+
+% ---------------------------------------------------------------- 2
+\begin{frame}{Motivation: train short, test long}
+  Event sequences are everywhere: social networks, healthcare records,
+  telemetry, building maintenance. They are getting \textbf{longer}.
+
+  \vspace{0.4em}
+  \centering
+  \begin{tikzpicture}[scale=0.9,every node/.style={font=\small}]
+    \draw[->,thick] (0,0) -- (12.2,0) node[right]{time};
+    \foreach \x in {0.5,1.2,1.7,2.4,3.0} \filldraw (\x,0) circle (2.4pt);
+    \draw[dashed,gray] (3.5,-1.1) -- (3.5,1.3);
+    \foreach \x in {4.9,6.7,8.6,10.6} {\draw[thick] (\x,0) circle (2.4pt);
+      \node[above=3pt] at (\x,0.15) {\textbf{?}};}
+    \draw[decorate,decoration={brace,amplitude=6pt},thick] (0.3,0.55) -- (3.2,0.55)
+      node[midway,above=7pt]{seen in \textbf{training} ($L$ events)};
+    \draw[decorate,decoration={brace,amplitude=6pt},thick] (4.6,0.9) -- (10.9,0.9)
+      node[midway,above=7pt]{\textbf{test}: much longer ($L_{test} \gg L$)};
+  \end{tikzpicture}
+
+  \vspace{0.3em}
+  \raggedright
+  \begin{itemize}
+    \item Transformers are quadratic in length: training on long sequences is expensive.
+    \item Language models solve this with \emph{train short, test long} \cite{press2022train}.
+    \item \textbf{Length extrapolation} (adapted from ALiBi): performance stays stable
+          as $L_{test}/L$ grows. Here, performance $=$ log-likelihood.
+  \end{itemize}
+  \begin{block}{Open problem}
+    \centering
+    There is still no consolidated TPP model that addresses this problem.
+  \end{block}
+\end{frame}
+
+% ---------------------------------------------------------------- 3
+\begin{frame}{Background: the Hawkes process}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      A TPP models $\mathcal{S}=\{(t_i,k_i)\}_{i=1}^{N}$ through the
+      \textbf{conditional intensity} $\lambda(t \mid \mathcal{H}_t)$.
+
+      \vspace{0.5em}
+      \textbf{Hawkes process} \cite{hawkes1971spectra}: past events excite future ones.
+      \[
+        \lambda(t) = \mu + \sum_{t_j < t} \varphi(t - t_j),
+        \qquad
+        \varphi(\Delta t) = \alpha\, e^{-\beta \Delta t}
+      \]
+      \alert{The influence of a past event decays exponentially with elapsed time.}
+
+      \vspace{0.5em}
+      \textbf{Training objective} (we report the NLL):
+      \[
+        \mathcal{L} = \sum_{i=1}^{N} \log \lambda(t_i) - \int_0^T \lambda(t)\,dt
+      \]
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.75\textheight,keepaspectratio]{hawkes_illustration}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 4
+\begin{frame}{From THP to RoTHP: time invariance via rotation}
+  \textbf{THP} \cite{zuo2020transformer}: sinusoidal encoding of the
+  \emph{absolute} time $t_j$ added to the event embedding.
+  Shifting all timestamps by a constant changes the predictions.
+
+  \vspace{0.6em}
+  \textbf{RoTHP} \cite{dai2026rothp}: adapts RoPE \cite{su2024roformer} to
+  continuous time. Rotate $\mathbf{q}$ and $\mathbf{k}$ by block-diagonal
+  $2\times 2$ rotations:
+  \[
+    \mathbf{R}_j(t) =
+    \begin{bmatrix} \cos(\theta_j t) & \sin(\theta_j t) \\ -\sin(\theta_j t) & \cos(\theta_j t) \end{bmatrix},
+    \qquad
+    \mathbf{q}_i^\top \mathbf{R}(t_i)^\top \mathbf{R}(t_j)\,\mathbf{k}_j
+    = \mathbf{q}_i^\top \mathbf{R}(t_j - t_i)\,\mathbf{k}_j .
+  \]
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{block}{Good}
+        The score depends only on $\Delta t$: \textbf{time invariant}.
+      \end{block}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \begin{alertblock}{But}
+        $\cos$ and $\sin$ \textbf{oscillate}: no recency bias.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 5
+\begin{frame}{The problem: RoTHP attention oscillates}
+  \begin{columns}[c]
+    \begin{column}{0.42\textwidth}
+      \begin{itemize}
+        \item A Hawkes kernel is \textbf{monotonically decreasing}.
+        \item The RoTHP score oscillates with $\Delta t$: a distant event can get
+              a \emph{higher} score than a recent one.
+        \item Under extrapolation, $\Delta t$ reaches values \textbf{never seen in
+              training}, where the phase is arbitrary.
+      \end{itemize}
+      \vspace{0.4em}
+      \begin{block}{What we want}
+        Time invariance \textbf{and} an exponential decay bias, aligned with the
+        Hawkes process itself.
+      \end{block}
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      \centering
+      \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{kernel_alignment}\\
+      {\scriptsize Normalized attention profile vs.\ the true kernel $e^{-\beta\Delta t}$.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 6
+\begin{frame}{HoTHP: from trigonometric to hyperbolic rotation}
+  Inspired by HoPE \cite{dai2025hope}, we replace each rotation block by a
+  \textbf{hyperbolic} block:
+  \[
+    \mathbf{R}_j(\Delta t) =
+      \begin{bmatrix} \cos(\theta_j \Delta t) & \sin(\theta_j \Delta t) \\ -\sin(\theta_j \Delta t) & \cos(\theta_j \Delta t) \end{bmatrix}
+    \;\longrightarrow\;
+    \mathbf{B}_j(\Delta t) =
+      \begin{bmatrix} \cosh(\theta_j \Delta t) & \sinh(\theta_j \Delta t) \\
+                      \sinh(\theta_j \Delta t) & \cosh(\theta_j \Delta t) \end{bmatrix}
+  \]
+  \begin{center}
+    \includegraphics[width=0.85\textwidth,height=0.42\textheight,keepaspectratio]{rope_vs_hope}
+  \end{center}
+  \vspace{-0.3em}
+  {\small $\cosh$ and $\sinh$ are \textbf{monotonic}: no oscillation. But they
+  \textbf{grow} with $|\Delta t|$, so distant events would get higher scores.
+  We need to control this growth.}
+\end{frame}
+
+% ---------------------------------------------------------------- 7
+\begin{frame}{Guaranteed exponential decay with a learnable $\theta'$}
+  Following HoPE, we add a damping factor. With continuous timestamps:
+  \vspace{-0.3em}
+  \[
+    g(\Delta t) = e^{-|\Delta t|\,\theta'}\;\mathbf{q}^\top \mathbf{B}(\theta, \Delta t)\,\mathbf{k}
+  \]
+  For one pair of dimensions $j$:
+  \vspace{-0.3em}
+  \[
+    g_j(\Delta t) = e^{-|\Delta t|\theta'}
+    \Big[ \underbrace{(q_1k_1 + q_2k_2)}_{\text{cosh part}} \cosh(\theta_j\Delta t)
+        + \underbrace{(q_1k_2 + q_2k_1)}_{\text{sinh part}} \sinh(\theta_j\Delta t) \Big]
+  \]
+  \begin{block}{Constraint built into the parameterization}
+    If $\theta' > \max_j \theta_j$, the damping dominates the hyperbolic growth and
+    the score \textbf{decays monotonically} with $\Delta t$, like a Hawkes kernel:
+    \[
+      \theta' = \mathrm{softplus}(\theta'_{\text{raw}}) + \max(\theta) + \epsilon,
+      \qquad \epsilon = 10^{-4}.
+    \]
+  \end{block}
+  {\footnotesize The decay is part of the kernel structure, so it holds even for $\Delta t$
+  never seen in training.}
+\end{frame}
+
+% ---------------------------------------------------------------- 8
+\begin{frame}{Full architecture}
+  \begin{center}
+    \includegraphics[width=0.72\textwidth]{architecture}
+  \end{center}
+  \begin{itemize}
+    \item Transformer encoder, causal mask, $N$ stacked layers.
+    \item \textbf{No time added to the embeddings}: time enters only through the
+          hyperbolic kernel.
+    \item \textbf{Temporal normalization}: shift the sequence to start at zero, then
+          divide by the mean inter-event interval. $\theta\Delta t$ stays on a
+          comparable scale across datasets (ms vs.\ days).
+    \item Intensity head follows THP (softplus over current, history and base terms).
+    \item \textbf{vs.\ RoTHP}: no pre-rotation of $\mathbf{q}, \mathbf{k}$; we compute
+          $\mathbf{q}^\top\mathbf{B}(\Delta t)\mathbf{k}$ directly, so the decay
+          $e^{-\Delta t\,\theta'}$ lives inside the kernel.
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------- 9
+\begin{frame}{Experimental setup}
+  \begin{itemize}
+    \item \textbf{Data}: synthetic multivariate Hawkes processes, $K=2$ event types,
+          exponential kernel. The generating process is known.
+    \item \textbf{Two regimes}:
+      \begin{itemize}
+        \item \emph{Slow decay} ($\beta = 0.02$): distant events still matter.
+        \item \emph{Fast decay} ($\beta = 0.5$): only recent events matter.
+      \end{itemize}
+    \item 500 train / 150 validation / 200 test sequences per scenario.
+    \item \textbf{Train short, test long}: train length $L \in \{10, 20, 50, 100\}$,
+          extrapolation factors $2\times, 5\times, 10\times$
+          (test sequences from 20 to 1{,}000 events).
+    \item \textbf{Controlled comparison}: HoTHP vs.\ RoTHP, both on EasyTPP
+          \cite{xue2024easytpp}. \textbf{Only the attention kernel differs.}
+    \item $N=5$ seeds, mean $\pm$ std, one-sided Wilcoxon signed-rank test.
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------- 10
+\begin{frame}{Results: NLL under extrapolation ($L = 50$)}
+  \begin{table}
+    \centering \small
+    \begin{tabular}{llcccc}
+      \toprule
+      Process & Model & $1\times$ & $2\times$ & $5\times$ & $10\times$ \\
+      \midrule
+      \multirow{2}{*}{Slow}
+        & RoTHP & $\mathbf{1.685 \pm 0.004}$ & $1.719 \pm 0.009$ & $1.757 \pm 0.024$ & $1.779 \pm 0.035$ \\
+        & HoTHP & $1.693 \pm 0.009$ & $\mathbf{1.698 \pm 0.021}$ & $\mathbf{1.713 \pm 0.032}$ & $\mathbf{1.724 \pm 0.038}$ \\
+      \midrule
+      \multirow{2}{*}{Fast}
+        & RoTHP & $\mathbf{1.677 \pm 0.003}$ & $1.994 \pm 0.126$ & $2.111 \pm 0.186$ & $2.246 \pm 0.246$ \\
+        & HoTHP & $1.692 \pm 0.006$ & $\mathbf{1.693 \pm 0.009}^{*}$ & $\mathbf{1.694 \pm 0.010}^{*}$ & $\mathbf{1.695 \pm 0.011}^{*}$ \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+  \vspace{-0.6em}
+  {\footnotesize NLL (mean $\pm$ std, 5 seeds), lower is better. $^{*}$Wilcoxon $p<0.05$.}
+
+  \vspace{0.2em}
+  \begin{itemize}
+    \item \textbf{Fast decay}: HoTHP stays flat ($\approx 1.69$) while RoTHP degrades
+          from 1.68 to 2.25. Gap of \alert{0.551 nats} at $10\times$ ($p = 0.031$).
+    \item \textbf{Stability}: std at $10\times$ is 0.246 for RoTHP vs.\ \alert{0.011}
+          for HoTHP.
+    \item \textbf{Slow decay}: HoTHP is better at all scales, smaller margins
+          (not significant for $L=50$, $p = 0.062$ at $10\times$).
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------- 11
+\begin{frame}{Results: NLL as the test length grows}
+  \begin{center}
+    \includegraphics[trim={0 0 0 2.5cm},clip,width=0.92\textwidth,height=0.72\textheight,keepaspectratio]{main_result}
+  \end{center}
+  {\small Error bars: $\pm 1$ std over 5 seeds. RoTHP degrades as the test length grows;
+  HoTHP stays close to its in-distribution NLL.}
+\end{frame}
+
+% ---------------------------------------------------------------- 12
+\begin{frame}{Results: HoTHP advantage across all settings}
+  \begin{center}
+    \includegraphics[width=\textwidth,height=0.56\textheight,keepaspectratio]{grid_heatmap_combined}
+  \end{center}
+  \vspace{-0.3em}
+  {\small $\text{NLL}_{\text{RoTHP}} - \text{NLL}_{\text{HoTHP}}$ (nats); green means HoTHP is better.}
+  \begin{itemize}
+    \item \textbf{Fast decay}: significant in \textbf{12/12} combinations ($p=0.031$).
+          The gain grows with \textbf{shorter training} and \textbf{longer extrapolation}.
+    \item \textbf{Slow decay}: significant in \textbf{9/12}; the benefit is not limited
+          to fast decay.
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------- 13
+\begin{frame}{Conclusion}
+  \begin{itemize}
+    \item \textbf{HoTHP}: replaces the trigonometric kernel of RoTHP with a hyperbolic
+          kernel plus a learnable decay $\theta' > \max\theta$.
+    \item The attention decays \textbf{exponentially}, matching the Hawkes kernel
+          $\varphi(\Delta t) = \alpha e^{-\beta\Delta t}$. This structural alignment is
+          the inductive bias, not an accident.
+    \item Keeps the \textbf{time invariance} of RoTHP.
+    \item Train short, test long on synthetic Hawkes data: \textbf{stable NLL},
+          lower variance across seeds, better alignment with the true kernel.
+  \end{itemize}
+  \vspace{0.4em}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{alertblock}{Limitation}
+        Synthetic data only: controlled, but the real dependency structure may be
+        more complex.
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \begin{block}{Future work}
+        Real-world event data: financial transactions, social networks, seismic data.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 14
+\begin{frame}[standout]
+  Thank you!\\[0.6em]
+  {\normalsize Questions?}\\[1.2em]
+  {\footnotesize Hugo Ramos Soares \quad \texttt{hugoramos84@alu.ufc.br}}\\[0.3em]
+  {\scriptsize Supported by CNPq, grant 306569/2024-8.}
+\end{frame}
+
+% ================================================================ backup
+\appendix
+
+\begin{frame}{Backup: theoretical attention profiles}
+  \begin{center}
+    \includegraphics[width=0.7\textwidth,height=0.7\textheight,keepaspectratio]{attention_profile}
+  \end{center}
+  {\small RoTHP oscillates without decaying, ALiBi \cite{press2022train} decays
+  linearly, HoTHP decays exponentially (closest to the Hawkes kernel).}
+\end{frame}
+
+\begin{frame}{Backup: NLL per training length (fast decay)}
+  \begin{center}
+    \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{grid_nll_lines_fast}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Backup: NLL per training length (slow decay)}
+  \begin{center}
+    \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{grid_nll_lines_slow}
+  \end{center}
+\end{frame}
+
+\begin{frame}[allowframebreaks]{References}
+  \setbeamertemplate{bibliography item}{\insertbiblabel}
+  \scriptsize
+  \bibliographystyle{plain}
+  \bibliography{refs}
+\end{frame}
+
+\end{document}
