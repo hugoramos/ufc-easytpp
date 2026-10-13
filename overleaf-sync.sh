@@ -12,6 +12,7 @@
 # [alvo] é opcional e escolhe qual projeto sincronizar (padrão: dissertacao):
 #   dissertacao   -> dissertacao/overleaf-dissertacao        (remote overleaf)
 #   apresentacao  -> dissertacao/overleaf-apresentacao-final (remote overleaf-apres)
+#   bracis        -> dissertacao/overleaf-bracis-apresentacao (remote overleaf-bracis-apres)
 #
 # Fluxo recomendado: sempre 'pull' ANTES de editar e 'push' DEPOIS de commitar.
 #
@@ -29,8 +30,12 @@ case "${2:-dissertacao}" in
     PREFIX="dissertacao/overleaf-apresentacao-final"
     REMOTE="overleaf-apres"
     ;;
+  bracis)
+    PREFIX="dissertacao/overleaf-bracis-apresentacao"
+    REMOTE="overleaf-bracis-apres"
+    ;;
   *)
-    echo "alvo desconhecido: '${2}'. Use 'dissertacao' ou 'apresentacao'." >&2
+    echo "alvo desconhecido: '${2}'. Use 'dissertacao', 'apresentacao' ou 'bracis'." >&2
     exit 1
     ;;
 esac
@@ -122,7 +127,7 @@ case "${1:-}" in
     echo "Rode 'git push origin main' para levar o join ao GitHub."
     ;;
   *)
-    echo "uso: $0 {pull|push|status|bootstrap} [dissertacao|apresentacao]" >&2
+    echo "uso: $0 {pull|push|status|bootstrap} [dissertacao|apresentacao|bracis]" >&2
     exit 1
     ;;
 esac
