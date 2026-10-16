@@ -201,22 +201,22 @@
 \end{frame}
 
 % ---------------------------------------------------------------- 8
-\begin{frame}{Full architecture}
+\begin{frame}{Why the decay is guaranteed: damping beats growth}
   \begin{center}
-    \includegraphics[width=0.72\textwidth]{architecture}
+    \includegraphics[width=0.93\textwidth]{hyperbolic_decay}
   \end{center}
+  \vspace{-0.4em}
   \begin{itemize}
-    \item Transformer encoder, causal mask, $N$ stacked layers.
-    \item \textbf{No time added to the embeddings}: time enters only through the
-          hyperbolic kernel.
-    \item \textbf{Temporal normalization}: shift the sequence to start at zero, then
-          divide by the mean inter-event interval. $\theta\Delta t$ stays on a
-          comparable scale across datasets (ms vs.\ days).
-    \item Intensity head follows THP (softplus over current, history and base terms).
-    \item \textbf{vs.\ RoTHP}: no pre-rotation of $\mathbf{q}, \mathbf{k}$; we compute
-          $\mathbf{q}^\top\mathbf{B}(\Delta t)\mathbf{k}$ directly, so the decay
-          $e^{-\Delta t\,\theta'}$ lives inside the kernel.
+    \item $\cosh(\theta\Delta t)$ and $\sinh(\theta\Delta t)$ grow like
+          $e^{+\theta\Delta t}$; the damping factor shrinks like $e^{-\theta'\Delta t}$.
+    \item Exponents add: the product behaves like
+          $e^{-(\theta'-\theta)\Delta t}$, which goes to zero
+          \textbf{only if} $\theta' > \theta$ (dotted line: constraint violated).
+    \item Our parameterization forces $\theta' > \max_j\theta_j$, so every term
+          vanishes exponentially, for \textbf{any} $\Delta t$, seen in training or not.
   \end{itemize}
+  {\footnotesize Rest of the model: THP-style encoder; time enters \emph{only}
+  through this kernel (timestamps normalized by the mean inter-event gap).}
 \end{frame}
 
 % ---------------------------------------------------------------- 9
@@ -333,6 +333,24 @@
 
 % ================================================================ backup
 \appendix
+
+\begin{frame}{Backup: full architecture}
+  \begin{center}
+    \includegraphics[width=0.72\textwidth]{architecture}
+  \end{center}
+  \begin{itemize}
+    \item Transformer encoder, causal mask, $N$ stacked layers.
+    \item \textbf{No time added to the embeddings}: time enters only through the
+          hyperbolic kernel.
+    \item \textbf{Temporal normalization}: shift the sequence to start at zero, then
+          divide by the mean inter-event interval. $\theta\Delta t$ stays on a
+          comparable scale across datasets (ms vs.\ days).
+    \item Intensity head follows THP (softplus over current, history and base terms).
+    \item \textbf{vs.\ RoTHP}: no pre-rotation of $\mathbf{q}, \mathbf{k}$; we compute
+          $\mathbf{q}^\top\mathbf{B}(\Delta t)\mathbf{k}$ directly, so the decay
+          $e^{-\Delta t\,\theta'}$ lives inside the kernel.
+  \end{itemize}
+\end{frame}
 
 \begin{frame}{Backup: theoretical attention profiles}
   \begin{center}

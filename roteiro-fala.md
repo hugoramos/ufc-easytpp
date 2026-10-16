@@ -11,7 +11,7 @@ Target: 12:00 total. Cumulative time in brackets. Slides 15+ are backup (only fo
 | 5 | The problem: RoTHP oscillates | 1:00 | 4:30 |
 | 6 | Trigonometric to hyperbolic | 1:00 | 5:30 |
 | 7 | Decay with theta' | 1:10 | 6:40 |
-| 8 | Full architecture | 0:50 | 7:30 |
+| 8 | Why the decay is guaranteed (figure) | 0:50 | 7:30 |
 | 9 | Experimental setup | 0:50 | 8:20 |
 | 10 | Results table (L = 50) | 1:10 | 9:30 |
 | 11 | NLL vs. test length | 0:40 | 10:10 |
@@ -40,8 +40,8 @@ Following HoPE, from language modeling, we replace the trigonometric block with 
 ## 7. Decay with theta'
 We multiply the score by a damping factor with a learnable parameter theta'. If theta' is larger than the largest frequency theta, the damping wins over the hyperbolic growth and the score decays monotonically, like a Hawkes kernel. We guarantee this by construction: theta' is a softplus plus the maximum theta plus a small epsilon. Since the decay is inside the kernel, it holds even for time differences never seen in training.
 
-## 8. Architecture
-The rest is a standard Transformer encoder with a causal mask. We do not add time to the embeddings; time enters only through the hyperbolic kernel. We also normalize the timestamps by the mean inter-event interval, so the kernel works on different time scales. The difference from RoTHP: we do not pre-rotate q and k, we compute the score directly as a function of the time difference.
+## 8. Why the decay is guaranteed
+Let me show this visually. On the left, cosh and sinh grow without bound, while the damping factor shrinks. In the middle, the same curves on a log scale: exponentials become straight lines, and when we multiply, the slopes add. The product has slope minus theta' minus theta, so it goes down only if theta' is larger than theta. The dotted line shows what happens if the constraint is violated: the score grows. On the right, with our constraint, both terms vanish exponentially, for any time difference, also the ones never seen in training. The rest of the model follows THP; time enters only through this kernel.
 
 ## 9. Setup
 We use synthetic Hawkes data with two event types, so we know the true process. Two regimes: slow decay, where distant events still matter, and fast decay, where only recent events matter. We train on 10 to 100 events and test up to 10 times longer, up to 1,000 events. HoTHP and RoTHP run on EasyTPP and differ only in the attention kernel. Five seeds, Wilcoxon test.
@@ -64,7 +64,9 @@ Thank you. I am happy to take questions.
 ## Likely questions (short answers)
 - **Why only synthetic data?** To control the generating process and isolate the effect of the positional kernel. Real data is future work.
 - **Why is RoTHP better at 1x?** No extrapolation there; both fit the training regime, and the gap is small (0.008 nats slow, 0.015 nats fast).
-- **What about ALiBi?** ALiBi decays linearly, which does not match the exponential Hawkes kernel (backup slide 15).
+- **What about ALiBi?** ALiBi decays linearly, which does not match the exponential Hawkes kernel (backup slide with the attention profiles).
 - **Why not significant in slow decay for L = 50?** With slow decay the time differences are smaller, so the oscillation of RoTHP hurts less. p = 0.062 at 10x.
 - **Does it overflow?** cosh and sinh are combined with the damping factor; since theta' > max theta, all exponents are negative.
-- **Per training length?** Backup slides 16 and 17.
+- **Architecture details?** Backup slide with the full architecture (normalization, no time in the embeddings, intensity head).
+- **Is the sinh term monotonic?** No: it starts at zero and rises briefly before decaying. What is guaranteed is that every term goes to zero exponentially.
+- **Per training length?** Backup slides with the NLL per training length.
