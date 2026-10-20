@@ -169,9 +169,9 @@
     \includegraphics[width=0.85\textwidth,height=0.42\textheight,keepaspectratio]{rope_vs_hope}
   \end{center}
   \vspace{-0.3em}
-  {\small $\cosh$ and $\sinh$ are \textbf{monotonic}: no oscillation. But they
-  \textbf{grow} with $|\Delta t|$, so distant events would get higher scores.
-  We need to control this growth.}
+  {\small $\cosh$ and $\sinh$ are \textbf{monotonic} for $\Delta t > 0$: no oscillation.
+  But they \textbf{grow} with $|\Delta t|$, so the score would grow with distance and
+  distant events would dominate. We need to control this growth.}
 \end{frame}
 
 % ---------------------------------------------------------------- 7
@@ -189,8 +189,9 @@
         + \underbrace{(q_1k_2 + q_2k_1)}_{\text{sinh part}} \sinh(\theta_j\Delta t) \Big]
   \]
   \begin{block}{Constraint built into the parameterization}
-    If $\theta' > \max_j \theta_j$, the damping dominates the hyperbolic growth and
-    the score \textbf{decays monotonically} with $\Delta t$, like a Hawkes kernel:
+    If $\theta' > \max_j \theta_j$, the damping dominates the hyperbolic growth:
+    $|g(\Delta t)| \le C\, e^{-(\theta' - \max_j\theta_j)|\Delta t|}$, so the score
+    \textbf{goes to zero exponentially} with $\Delta t$, like a Hawkes kernel. We enforce it with
     \[
       \theta' = \mathrm{softplus}(\theta'_{\text{raw}}) + \max(\theta) + \epsilon,
       \qquad \epsilon = 10^{-4}.
@@ -300,8 +301,8 @@
   \begin{itemize}
     \item \textbf{HoTHP}: replaces the trigonometric kernel of RoTHP with a hyperbolic
           kernel plus a learnable decay $\theta' > \max\theta$.
-    \item The attention decays \textbf{exponentially}, matching the Hawkes kernel
-          $\varphi(\Delta t) = \alpha e^{-\beta\Delta t}$. This structural alignment is
+    \item The attention score decays \textbf{exponentially}, the same form as the Hawkes
+          kernel $\varphi(\Delta t) = \alpha e^{-\beta\Delta t}$. This structural alignment is
           the inductive bias, not an accident.
     \item Keeps the \textbf{time invariance} of RoTHP.
     \item Train short, test long on synthetic Hawkes data: \textbf{stable NLL},
