@@ -204,17 +204,15 @@
 % ---------------------------------------------------------------- 8
 \begin{frame}{Why the decay is guaranteed: damping beats growth}
   \begin{center}
-    \includegraphics[width=0.93\textwidth]{hyperbolic_decay}
+    \includegraphics[width=0.9\textwidth]{hyperbolic_decay}
   \end{center}
-  \vspace{-0.4em}
   \begin{itemize}
-    \item $\cosh(\theta\Delta t)$ and $\sinh(\theta\Delta t)$ grow like
-          $e^{+\theta\Delta t}$; the damping factor shrinks like $e^{-\theta'\Delta t}$.
-    \item Exponents add: the product behaves like
-          $e^{-(\theta'-\theta)\Delta t}$, which goes to zero
-          \textbf{only if} $\theta' > \theta$ (dotted line: constraint violated).
-    \item Our parameterization forces $\theta' > \max_j\theta_j$, so every term
-          vanishes exponentially, for \textbf{any} $\Delta t$, seen in training or not.
+    \item $\cosh$ grows like $e^{+\theta\Delta t}$; the damping factor shrinks like
+          $e^{-\theta'\Delta t}$. The product behaves like $e^{-(\theta'-\theta)\Delta t}$.
+    \item If $\theta' > \theta$, the damping wins and the product \textbf{goes to zero};
+          if not, it grows (dashed line).
+    \item Our parameterization forces $\theta' > \max_j\theta_j$, so this holds for
+          \textbf{any} $\Delta t$, seen in training or not.
   \end{itemize}
   {\footnotesize Rest of the model: THP-style encoder; time enters \emph{only}
   through this kernel (timestamps normalized by the mean inter-event gap).}
