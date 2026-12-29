@@ -327,6 +327,30 @@
 	\addtolength\belowdisplayshortskip{\onelineskip}
 }
 
+% Titulo das referencias no documento em ingles
+\addto\captionsenglish{
+	\renewcommand{\bibname}{REFERENCES}
+}
+
+% NBR 6023:2018: os enderecos eletronicos nao levam mais os sinais < >
+\def\UrlLeft{}
+\def\UrlRight{}
+
+% NBR 10520:2023: autores em maiusculas/minusculas tambem entre parenteses.
+% \cite       -> (Mei; Eisner, 2017)
+% \citeonline -> Mei and Eisner (2017)
+\let\ufcabntrefinfo\abntrefinfo
+\ExplSyntaxOn
+\renewcommand{\abntrefinfo}[3]{
+	\tl_set:Nn \l_tmpa_tl {#1}
+	\tl_set:Nn \l_tmpb_tl {#1}
+	\tl_replace_all:Nnn \l_tmpa_tl {~e~} {~and~}
+	\tl_replace_all:Nnn \l_tmpb_tl {~e~} {;~}
+	\tl_replace_all:Nnn \l_tmpb_tl {,~} {;~}
+	\exp_args:NVV \ufcabntrefinfo \l_tmpa_tl \l_tmpb_tl {#3}
+}
+\ExplSyntaxOff
+
 % Altera o nome do algoritmo
 \SetKwBlock{Inicio}{início}{fim}
 
@@ -699,7 +723,7 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 % Define o comprimento da linha das assinaturas na Folha de Aprovacao
-\setlength{\ABNTEXsignwidth}{9cm}
+\setlength{\ABNTEXsignwidth}{11cm}
 
 % Largura da linha da assinatura
 \setlength{\ABNTEXsignthickness}{1pt}
@@ -1013,7 +1037,6 @@
 		\hspace*{8cm}	
 		\begin{minipage}{8cm}
 			\input{#1}
-			\raggedleft{(\imprimirautordaepigrafe) \par}
 		\end{minipage}		
 		\pagebreak
 	}
