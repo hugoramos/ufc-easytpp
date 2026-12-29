@@ -67,9 +67,18 @@ case "${1:-}" in
     ;;
   push)
     # O Overleaf proíbe force-push e o head dele pode estar à frente (autosave).
-    # Monta o conteúdo do repo EM CIMA do head atual do Overleaf e faz push normal.
+    # 1) Traz antes as edições do Overleaf para o main (mesmo merge do 'pull').
+    # 2) Monta o conteúdo do repo EM CIMA do head atual do Overleaf e faz push normal.
+    # 3) Registra no main o commit enviado. Sem esse registro, o próximo 'pull'
+    #    acha um ancestral comum antigo e gera conflitos falsos.
     require_clean
     git fetch "$REMOTE" "$BRANCH"
+    if ! git merge --allow-unrelated-histories -X subtree="$PREFIX" --no-edit \
+           "$REMOTE/$BRANCH" -m "sync: pull do Overleaf ($PREFIX)"; then
+      echo "CONFLITO: o Overleaf tem edições que divergem do repo."
+      echo "Resolva os conflitos (git add <arquivos> && git commit) e rode o push de novo."
+      exit 1
+    fi
     git branch -D _ovl_tmp >/dev/null 2>&1 || true
     git subtree split --prefix="$PREFIX" -b _ovl_tmp
     git checkout _ovl_tmp
@@ -88,6 +97,15 @@ case "${1:-}" in
       exit 1
     fi
     git checkout main
+    # Só registra se o que foi enviado é idêntico à pasta no main. Assim nenhuma
+    # edição do Overleaf é marcada como incorporada sem estar de fato no repo.
+    if git diff --quiet _ovl_tmp "HEAD:$PREFIX"; then
+      git merge -s ours --allow-unrelated-histories --no-edit \
+        -m "sync: registra push no Overleaf ($PREFIX)" _ovl_tmp
+    else
+      echo "AVISO: o conteúdo enviado difere da pasta no repo; push não registrado."
+      echo "Rode './overleaf-sync.sh pull ${2:-dissertacao}' para trazer as diferenças."
+    fi
     git branch -D _ovl_tmp >/dev/null 2>&1 || true
     echo "OK. Overleaf atualizado com o estado do repositório."
     ;;
