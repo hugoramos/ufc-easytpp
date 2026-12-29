@@ -6,7 +6,7 @@ This chapter presents the experimental results of the HoTHP in two contexts: syn
 \section{Synthetic data}
 \label{sec:resultados-sinteticos}
 
-The synthetic experiments follow the protocol described in Section~\ref{sec:configuracao-experimental}, using Hawkes processes with an exponential kernel in the slow decay ($\beta$ small) and fast decay ($\beta$ large) scenarios. We compare four models: NHP, THP, RoTHP, and HoTHP. Table~\ref{tab:resultados-sinteticos} summarizes the results for the \textit{train short, test long} protocol, varying the extrapolation factor $\rho$ from $1\times$ (training length) to $10\times$. Figure~\ref{fig:extrapolacao-sintetica} visualizes the evolution of the NLL as a function of $\rho$.
+The synthetic experiments follow the protocol described in Section~\ref{sec:configuracao-experimental}, using Hawkes processes with an exponential kernel in the slow decay ($\beta$ small) and fast decay ($\beta$ large) scenarios. We compare five models: NHP, THP, RoTHP, ALiTHP, and HoTHP. Table~\ref{tab:resultados-sinteticos} summarizes the results for the \textit{train short, test long} protocol, varying the extrapolation factor $\rho$ from $1\times$ (training length) to $10\times$. Figure~\ref{fig:extrapolacao-sintetica} visualizes the evolution of the NLL as a function of $\rho$.
 
 \begin{table}[h!]
 \centering
@@ -17,17 +17,19 @@ The synthetic experiments follow the protocol described in Section~\ref{sec:conf
 \toprule
 Scenario & Model & $1\times$ & $2\times$ & $5\times$ & $10\times$ \\
 \midrule
-\multirow{4}{*}{Slow decay}
-    & NHP    & $\mathbf{1.470 \pm 0.007}$ & $2.197 \pm 0.131$ & $2.667 \pm 0.236$ & $\underline{2.817 \pm 0.273}$ \\
+\multirow{5}{*}{Slow decay}
+    & NHP    & $\mathbf{1.470 \pm 0.007}$ & $2.197 \pm 0.131$ & $2.667 \pm 0.236$ & $2.817 \pm 0.273$ \\
     & THP    & $\underline{1.475 \pm 0.007}$ & $3.926 \pm 1.505$ & $4.127 \pm 1.803$ & $4.199 \pm 2.117$ \\
-    & RoTHP  & $1.499 \pm 0.014$ & $\underline{2.007 \pm 0.284}$ & $\underline{2.642 \pm 0.509}$ & $3.001 \pm 0.625$ \\
+    & RoTHP  & $1.499 \pm 0.014$ & $2.007 \pm 0.284$ & $2.642 \pm 0.509$ & $3.001 \pm 0.625$ \\
+    & ALiTHP & $1.563 \pm 0.031$ & $\underline{1.702 \pm 0.111}$ & $\underline{2.094 \pm 0.363}$ & $\underline{2.428 \pm 0.701}$ \\
     & HoTHP  & $1.545 \pm 0.025$ & $\mathbf{1.609 \pm 0.096}$ & $\mathbf{1.943 \pm 0.313}$ & $\mathbf{2.364 \pm 0.625}$ \\
 \midrule
-\multirow{4}{*}{Fast decay}
-    & NHP    & $\mathbf{1.663 \pm 0.005}$ & $\underline{1.833 \pm 0.134}$ & $\underline{2.057 \pm 0.223}$ & $\underline{2.153 \pm 0.250}$ \\
+\multirow{5}{*}{Fast decay}
+    & NHP    & $\mathbf{1.663 \pm 0.005}$ & $1.833 \pm 0.134$ & $2.057 \pm 0.223$ & $2.153 \pm 0.250$ \\
     & THP    & $\underline{1.677 \pm 0.011}$ & $3.391 \pm 0.781$ & $3.761 \pm 1.072$ & $3.897 \pm 1.509$ \\
     & RoTHP  & $1.681 \pm 0.007$ & $2.039 \pm 0.279$ & $2.146 \pm 0.309$ & $2.275 \pm 0.372$ \\
-    & HoTHP  & $1.689 \pm 0.008$ & $\mathbf{1.701 \pm 0.012}$ & $\mathbf{1.740 \pm 0.050}$ & $\mathbf{1.774 \pm 0.092}$ \\
+    & ALiTHP & $1.685 \pm 0.004$ & $\underline{1.709 \pm 0.031}$ & $\mathbf{1.726 \pm 0.052}$ & $\mathbf{1.715 \pm 0.035}$ \\
+    & HoTHP  & $1.689 \pm 0.008$ & $\mathbf{1.701 \pm 0.012}$ & $\underline{1.740 \pm 0.050}$ & $\underline{1.774 \pm 0.092}$ \\
 \bottomrule
 \end{tabular}
 %}
@@ -36,7 +38,7 @@ Scenario & Model & $1\times$ & $2\times$ & $5\times$ & $10\times$ \\
 \begin{figure}[h!]
     \centering
     \captionsetup{width=14cm}
-    \caption[NLL versus extrapolation factor on synthetic data]{\label{fig:extrapolacao-sintetica} NLL (mean $\pm$ standard deviation, 10 seeds) as a function of the extrapolation factor $\rho$ in the synthetic scenarios. The HoTHP keeps the NLL more stable as $\rho$ grows, while the THP degrades drastically and the RoTHP and NHP show intermediate degradation.}
+    \caption[NLL versus extrapolation factor on synthetic data]{\label{fig:extrapolacao-sintetica} NLL (mean $\pm$ standard deviation, 10 seeds) as a function of the extrapolation factor $\rho$ in the synthetic scenarios. The HoTHP and the ALiTHP keep the NLL more stable as $\rho$ grows, while the THP degrades drastically and the RoTHP and NHP show intermediate degradation.}
     \UFCfig{}{
         \includegraphics[width=14cm]{figuras/fig_extrapolation_nll_sintetico.png}
     }{
@@ -45,38 +47,40 @@ Scenario & Model & $1\times$ & $2\times$ & $5\times$ & $10\times$ \\
 
 With the inclusion of the NHP and the THP as baselines, four distinct behaviors emerge in the extrapolation. The THP is the model that degrades the most: its NLL jumps to $\approx 3.9$ already at $2\times$ and stays between $\approx 3.9$ and $\approx 4.2$ at the larger factors, in both scenarios, with a very high standard deviation (up to $\pm 2.12$) caused by seeds that diverge completely. This confirms that the absolute temporal encoding of the THP produces representations outside the distribution for new positions. The NHP, despite not using attention, is the most competitive baseline in the extrapolation, probably because its recurrent architecture accumulates information incrementally, without depending on absolute positions. Even so, it stays behind the HoTHP at all extrapolation factors in both scenarios.
 
-The HoTHP obtains the best NLL at all extrapolation factors ($2\times$, $5\times$, and $10\times$) in both scenarios. The cost of this advantage appears in distribution: at $1\times$, the HoTHP is the model with the worst NLL (for example, $1.545$ against $1.470$ of the NHP in the slow decay), a small difference that reverses as soon as the test sequence goes beyond the training length. In the fast decay, the NLL of the HoTHP grows by only $0.085$ between $1\times$ and $10\times$ ($1.689 \to 1.774$), staying practically flat, while the second best model (NHP) grows by $0.490$ ($1.663 \to 2.153$). This stability is expected: since the generating process has an exponential kernel, the recency bias of the HoTHP matches the real structure of the data. For temporal distances not seen in training, the hyperbolic kernel keeps decaying monotonically, while the trigonometric kernel of the RoTHP oscillates in phases that were not learned and the absolute encoding of the THP diverges.
+The ALiTHP, which also builds a recency bias into the attention, is the strongest baseline. In the slow decay it is the second best model at all extrapolation factors, behind the HoTHP. In the fast decay the two models are practically tied: the HoTHP is better at $2\times$ ($1.701$ against $1.709$), while the ALiTHP is better at $5\times$ ($1.726$ against $1.740$) and at $10\times$ ($1.715$ against $1.774$). The two models that impose a recency bias are the two that extrapolate best. This supports the main idea of this work: what allows the extrapolation is the decay of the attention with the temporal distance, more than the specific form of that decay.
 
-The advantage of the HoTHP over the three baselines is statistically significant (Wilcoxon signed-rank test, paired by seed and one-sided, $p < 0.05$) at all extrapolation factors of both scenarios, without exception. Table~\ref{tab:pvalues-sinteticos} shows all the $p$-values.
+The HoTHP obtains the best NLL at all extrapolation factors ($2\times$, $5\times$, and $10\times$) in the slow decay, and at $2\times$ in the fast decay. The cost of this advantage appears in distribution: at $1\times$, the HoTHP has a worse NLL than the NHP, the THP, and the RoTHP in both scenarios (for example, $1.545$ against $1.470$ of the NHP in the slow decay), a small difference that reverses as soon as the test sequence goes beyond the training length. In the fast decay, the NLL of the HoTHP grows by only $0.085$ between $1\times$ and $10\times$ ($1.689 \to 1.774$), staying practically flat, while the NHP grows by $0.490$ ($1.663 \to 2.153$). The ALiTHP is even flatter, growing by only $0.030$ ($1.685 \to 1.715$). This stability is expected: since the generating process has an exponential kernel, the recency bias of the HoTHP matches the real structure of the data. The same argument holds for the ALiTHP, even more directly: its linear bias in the score becomes an exponential decay of the attention weight, exactly the form of the generating kernel, which probably explains why it is the flattest model in the fast decay. For temporal distances not seen in training, the hyperbolic kernel keeps decaying monotonically, while the trigonometric kernel of the RoTHP oscillates in phases that were not learned and the absolute encoding of the THP diverges.
+
+The advantage of the HoTHP over the NHP, the THP, and the RoTHP is statistically significant (Wilcoxon signed-rank test, paired by seed and one-sided, $p < 0.05$) at all extrapolation factors of both scenarios, without exception. Against the ALiTHP the picture is different: the difference is significant only in the slow decay at $2\times$ ($p = 0.024$), and in all the other configurations the two models are statistically tied ($p > 0.1$). Table~\ref{tab:pvalues-sinteticos} shows all the $p$-values.
 
 \begin{table}[h!]
 \centering
 \caption{$p$-values of the Wilcoxon test comparing the HoTHP with each baseline on the synthetic data (one-sided, paired by seed, 10 seeds). $\Delta$ is the mean NLL of the HoTHP minus the baseline, so a negative value means the HoTHP is better.}
 \label{tab:pvalues-sinteticos}
-\begin{tabular}{llcccccc}
+\begin{tabular}{llcccccccc}
 \toprule
- & & \multicolumn{2}{c}{vs NHP} & \multicolumn{2}{c}{vs THP} & \multicolumn{2}{c}{vs RoTHP} \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
-Scenario & $\rho$ & $\Delta$ & $p$ & $\Delta$ & $p$ & $\Delta$ & $p$ \\
+ & & \multicolumn{2}{c}{vs NHP} & \multicolumn{2}{c}{vs THP} & \multicolumn{2}{c}{vs RoTHP} & \multicolumn{2}{c}{vs ALiTHP} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+Scenario & $\rho$ & $\Delta$ & $p$ & $\Delta$ & $p$ & $\Delta$ & $p$ & $\Delta$ & $p$ \\
 \midrule
 \multirow{4}{*}{Slow decay}
-    & $1\times$  & $+0.074$ & $1.000$      & $+0.069$ & $1.000$      & $+0.046$ & $1.000$ \\
-    & $2\times$  & $-0.589$ & $0.001$  & $-2.317$ & $0.001$  & $-0.398$ & $0.001$ \\
-    & $5\times$  & $-0.724$ & $0.001$  & $-2.184$ & $0.001$  & $-0.698$ & $0.005$ \\
-    & $10\times$ & $-0.453$ & $0.042$  & $-1.835$ & $0.005$  & $-0.637$ & $0.024$ \\
+    & $1\times$  & $+0.074$ & $1.000$      & $+0.069$ & $1.000$      & $+0.046$ & $1.000$ & $-0.019$ & $0.116$ \\
+    & $2\times$  & $-0.589$ & $0.001$  & $-2.317$ & $0.001$  & $-0.398$ & $0.001$ & $-0.094$ & $0.024$ \\
+    & $5\times$  & $-0.724$ & $0.001$  & $-2.184$ & $0.001$  & $-0.698$ & $0.005$ & $-0.151$ & $0.216$ \\
+    & $10\times$ & $-0.453$ & $0.042$  & $-1.835$ & $0.005$  & $-0.637$ & $0.024$ & $-0.064$ & $0.423$ \\
 \midrule
 \multirow{4}{*}{Fast decay}
-    & $1\times$  & $+0.026$ & $1.000$      & $+0.013$ & $0.990$      & $+0.008$ & $0.995$ \\
-    & $2\times$  & $-0.132$ & $0.002$  & $-1.690$ & $0.001$  & $-0.337$ & $0.001$ \\
-    & $5\times$  & $-0.318$ & $0.001$  & $-2.021$ & $0.001$  & $-0.406$ & $0.001$ \\
-    & $10\times$ & $-0.379$ & $0.001$  & $-2.122$ & $0.001$  & $-0.501$ & $0.001$ \\
+    & $1\times$  & $+0.026$ & $1.000$      & $+0.013$ & $0.990$      & $+0.008$ & $0.995$ & $+0.004$ & $0.903$ \\
+    & $2\times$  & $-0.132$ & $0.002$  & $-1.690$ & $0.001$  & $-0.337$ & $0.001$ & $-0.008$ & $0.423$ \\
+    & $5\times$  & $-0.318$ & $0.001$  & $-2.021$ & $0.001$  & $-0.406$ & $0.001$ & $+0.014$ & $0.577$ \\
+    & $10\times$ & $-0.379$ & $0.001$  & $-2.122$ & $0.001$  & $-0.501$ & $0.001$ & $+0.059$ & $0.884$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-In the slow decay, where the influence of distant events persists for longer, the HoTHP still obtains the best mean NLL at all factors, but its degradation is much larger than in the fast decay: the NLL grows by $0.819$ between $1\times$ and $10\times$, against only $0.085$ in the fast decay. At $10\times$, the mean of the HoTHP ($2.364$) is lower than that of the NHP ($2.817$) and the difference remains statistically significant, even if by the narrowest margin of the whole experiment ($p = 0.042$), reflecting the high variance between seeds in this regime ($\pm 0.625$). This suggests that, when the memory of the process is long, the exponential decay imposed by the hyperbolic kernel may discard events that are still relevant too early, reducing the advantage margin.
+In the slow decay, where the influence of distant events persists for longer, the HoTHP still obtains the best mean NLL at all factors, but its degradation is much larger than in the fast decay: the NLL grows by $0.819$ between $1\times$ and $10\times$, against only $0.085$ in the fast decay. At $10\times$, the mean of the HoTHP ($2.364$) is lower than that of the NHP ($2.817$) and the difference remains statistically significant, even if by the narrowest margin among the comparisons with the NHP, the THP, and the RoTHP ($p = 0.042$), reflecting the high variance between seeds in this regime ($\pm 0.625$). This suggests that, when the memory of the process is long, the exponential decay imposed by the hyperbolic kernel may discard events that are still relevant too early, reducing the advantage margin.
 
-Figure~\ref{fig:extrapolacao-rmse} shows the RMSE of the next event prediction. In the slow decay, all the models degrade in a similar way (RMSE $\approx 2.7$--$2.8$ at $10\times$), with the HoTHP showing the lowest RMSE ($2.714$). In the fast decay, the four models keep a stable and close RMSE (between $\approx 1.40$ and $1.55$ at $10\times$): the RoTHP obtains the lowest value ($1.407$) and the NHP the highest ($1.549$), the latter with a slightly higher variance due to an atypical seed. Unlike the NLL, the RMSE does not separate the models clearly. This indicates that the advantage of the HoTHP shows up mainly in the likelihood, that is, in modeling the full temporal distribution, and not in the pointwise prediction of the next interval, where the attention models are practically tied.
+Figure~\ref{fig:extrapolacao-rmse} shows the RMSE of the next event prediction. In the slow decay, all the models degrade in a similar way (RMSE $\approx 2.7$--$2.8$ at $10\times$), with the HoTHP showing the lowest RMSE ($2.714$). In the fast decay, the five models keep a stable and close RMSE (between $\approx 1.40$ and $1.55$ at $10\times$): the RoTHP obtains the lowest value ($1.407$) and the NHP the highest ($1.549$), the latter with a slightly higher variance due to an atypical seed. Unlike the NLL, the RMSE does not separate the models clearly. This indicates that the advantage of the HoTHP shows up mainly in the likelihood, that is, in modeling the full temporal distribution, and not in the pointwise prediction of the next interval, where the attention models are practically tied.
 
 \begin{figure}[h!]
     \centering
@@ -113,36 +117,39 @@ In all four datasets, each sequence is a marked temporal point process: every ev
 
 In Amazon, each sequence is the stream of product reviews written by one user, ordered in time. An event is a review, and its type is the category of the reviewed product (16 categories). In Stackoverflow, each sequence is the history of badges earned by one user on the question-and-answer website over about two years. An event is a badge award, and its type is which of the 22 badges was received. In Taxi, each sequence is a stream of taxi pick-up and drop-off events across the five boroughs of New York City. An event is a pick-up or a drop-off, and each combination of borough and kind of event (pick-up or drop-off) is a type, giving 10 types. In Retweet, each sequence is a retweet cascade that starts from an original tweet. An event is a retweet, and its type is the group of the user who retweeted, split by number of followers into three classes (small, fewer than 120 followers; medium, fewer than 1363; and large, the rest).
 
-We follow the same \textit{train short, test long} protocol: we train each model with sequences truncated at $L_{\text{train}}$ events and evaluate at the training length ($1\times$) and at two extrapolation factors ($2\times$ and $5\times$). We use three seeds (42, 142, 242), 100 epochs, and the same hyperparameters as in Section~\ref{subsec:modelos-comparados}. On Taxi, Amazon, and Stackoverflow we compare the four models (THP, RoTHP, HoTHP, and NHP); on Retweet we compare the three Transformer models (THP, RoTHP, and HoTHP), since this dataset is used mainly to study numerical stability (Section~\ref{sec:ablacao-retweet}).
+We follow the same \textit{train short, test long} protocol: we train each model with sequences truncated at $L_{\text{train}}$ events and evaluate at the training length ($1\times$) and at two extrapolation factors ($2\times$ and $5\times$). We use ten seeds ($42, 142, \ldots, 942$), 100 epochs, and the same hyperparameters as in Section~\ref{subsec:modelos-comparados}. Three runs of the ALiTHP stopped before epoch 100 (Taxi, seeds $142$ and $442$, and Stackoverflow, seed $142$, at epochs 78, 59, and 88). For them we use the best model saved up to that point, and the conclusions do not change without these seeds. On Taxi, Amazon, and Stackoverflow we compare the five models (THP, RoTHP, ALiTHP, HoTHP, and NHP); on Retweet we compare the Transformer models, since this dataset is used mainly to study numerical stability (Section~\ref{sec:ablacao-retweet}).
 
-As explained in Section~\ref{subsec:modelos-comparados}, all four models compute the NLL with the same likelihood routine, so the differences reported below come from the models and not from the way each one approximates the compensator integral. With only three seeds we report the mean and the standard deviation, but we do not apply the Wilcoxon test on the real data. With $N = 3$ the smallest attainable one-sided $p$-value is $1/2^3 = 0.125$, above the level $\alpha = 0.05$, so we use the test only in the synthetic experiments of the previous section (Section~\ref{sec:resultados-sinteticos}), which use $N = 10$ seeds. Table~\ref{tab:resultados-reais} presents the NLL and Table~\ref{tab:acc-reais} the type-prediction accuracy.
+As explained in Section~\ref{subsec:modelos-comparados}, all five models compute the NLL with the same likelihood routine, so the differences reported below come from the models and not from the way each one approximates the compensator integral. With ten seeds we can also apply on the real data the same one-sided Wilcoxon test used in the synthetic experiments (Section~\ref{sec:resultados-sinteticos}), pairing the runs by seed. Table~\ref{tab:resultados-reais} presents the NLL and Table~\ref{tab:acc-reais} the type-prediction accuracy.
 
 \begin{table}[h!]
 \centering
-\caption{NLL on the real datasets (mean $\pm$ standard deviation, 3 seeds), for the extrapolation factors $1\times$, $2\times$, and $5\times$. Lower is better. The best value in each column is in bold and the second best is underlined. NHP is a recurrent baseline (CT-LSTM); the other three share the same Transformer architecture and intensity function and differ only in the positional kernel.}
+\caption{NLL on the real datasets (mean $\pm$ standard deviation, 10 seeds), for the extrapolation factors $1\times$, $2\times$, and $5\times$. Lower is better. The best value in each column is in bold and the second best is underlined. NHP is a recurrent baseline (CT-LSTM); the other four share the same Transformer architecture and intensity function and differ only in the positional kernel.}
 \label{tab:resultados-reais}
 %\resizebox{\textwidth}{!}{%
 \begin{tabular}{llccc}
 \toprule
 Dataset & Model & NLL $1\times$ & NLL $2\times$ & NLL $5\times$ \\
 \midrule
-\multirow{4}{*}{Taxi}
-    & THP    & $-0.273 \pm 0.002$ & $-0.314 \pm 0.004$ & $-0.243 \pm 0.015$ \\
-    & RoTHP  & $-0.271 \pm 0.003$ & $-0.317 \pm 0.005$ & $-0.137 \pm 0.148$ \\
-    & HoTHP  & $\underline{-0.278 \pm 0.001}$ & $\underline{-0.328 \pm 0.004}$ & $\underline{-0.266 \pm 0.007}$ \\
-    & NHP    & $\mathbf{-0.449 \pm 0.004}$ & $\mathbf{-0.506 \pm 0.004}$ & $\mathbf{-0.460 \pm 0.003}$ \\
+\multirow{5}{*}{Taxi}
+    & THP    & $-0.274 \pm 0.005$ & $-0.317 \pm 0.007$ & $-0.244 \pm 0.015$ \\
+    & RoTHP  & $-0.269 \pm 0.006$ & $-0.313 \pm 0.007$ & $-0.194 \pm 0.094$ \\
+    & ALiTHP & $-0.233 \pm 0.100$ & $-0.288 \pm 0.063$ & $-0.204 \pm 0.066$ \\
+    & HoTHP  & $\underline{-0.278 \pm 0.007}$ & $\underline{-0.325 \pm 0.008}$ & $\underline{-0.252 \pm 0.024}$ \\
+    & NHP    & $\mathbf{-0.448 \pm 0.004}$ & $\mathbf{-0.507 \pm 0.004}$ & $\mathbf{-0.458 \pm 0.004}$ \\
 \midrule
-\multirow{4}{*}{Amazon}
-    & THP    & $2.264 \pm 0.003$ & $2.237 \pm 0.002$ & $2.254 \pm 0.002$ \\
-    & RoTHP  & $2.268 \pm 0.004$ & $2.230 \pm 0.003$ & $2.247 \pm 0.002$ \\
-    & HoTHP  & $\underline{2.263 \pm 0.004}$ & $\underline{2.207 \pm 0.003}$ & $\underline{2.187 \pm 0.002}$ \\
-    & NHP    & $\mathbf{0.658 \pm 0.229}$ & $\mathbf{0.630 \pm 0.227}$ & $\mathbf{0.638 \pm 0.224}$ \\
+\multirow{5}{*}{Amazon}
+    & THP    & $2.267 \pm 0.006$ & $2.238 \pm 0.005$ & $2.248 \pm 0.007$ \\
+    & RoTHP  & $2.272 \pm 0.006$ & $2.235 \pm 0.006$ & $2.251 \pm 0.007$ \\
+    & ALiTHP & $2.298 \pm 0.004$ & $2.253 \pm 0.004$ & $2.240 \pm 0.004$ \\
+    & HoTHP  & $\underline{2.265 \pm 0.003}$ & $\underline{2.209 \pm 0.003}$ & $\underline{2.189 \pm 0.003}$ \\
+    & NHP    & $\mathbf{0.613 \pm 0.157}$ & $\mathbf{0.584 \pm 0.156}$ & $\mathbf{0.591 \pm 0.154}$ \\
 \midrule
-\multirow{4}{*}{Stackoverflow}
-    & THP    & $\underline{2.744 \pm 0.029}$ & $\underline{2.642 \pm 0.025}$ & $\mathbf{2.519 \pm 0.013}$ \\
-    & RoTHP  & $2.766 \pm 0.035$ & $2.655 \pm 0.026$ & $2.545 \pm 0.018$ \\
-    & HoTHP  & $2.758 \pm 0.025$ & $2.649 \pm 0.022$ & $2.536 \pm 0.021$ \\
-    & NHP    & $\mathbf{2.742 \pm 0.012}$ & $\mathbf{2.633 \pm 0.013}$ & $\underline{2.524 \pm 0.020}$ \\
+\multirow{5}{*}{Stackoverflow}
+    & THP    & $\mathbf{2.746 \pm 0.024}$ & $\mathbf{2.641 \pm 0.023}$ & $\mathbf{2.524 \pm 0.020}$ \\
+    & RoTHP  & $2.764 \pm 0.025$ & $2.653 \pm 0.022$ & $2.547 \pm 0.025$ \\
+    & ALiTHP & $2.761 \pm 0.029$ & $\underline{2.645 \pm 0.024}$ & $\underline{2.524 \pm 0.024}$ \\
+    & HoTHP  & $\underline{2.754 \pm 0.021}$ & $\underline{2.645 \pm 0.017}$ & $2.532 \pm 0.016$ \\
+    & NHP    & $2.760 \pm 0.035$ & $2.654 \pm 0.036$ & $2.549 \pm 0.045$ \\
 \bottomrule
 \end{tabular}
 %}
@@ -150,95 +157,134 @@ Dataset & Model & NLL $1\times$ & NLL $2\times$ & NLL $5\times$ \\
 
 \begin{table}[h!]
 \centering
-\caption{Type-prediction accuracy on the real datasets (mean $\pm$ standard deviation, 3 seeds), for the factors $1\times$, $2\times$, and $5\times$. Higher is better. The best value in each column is in bold and the second best is underlined.}
+\caption{Type-prediction accuracy on the real datasets (mean $\pm$ standard deviation, 10 seeds), for the factors $1\times$, $2\times$, and $5\times$. Higher is better. The best value in each column is in bold and the second best is underlined.}
 \label{tab:acc-reais}
 %\resizebox{\textwidth}{!}{%
 \begin{tabular}{llccc}
 \toprule
 Dataset & Model & Acc $1\times$ & Acc $2\times$ & Acc $5\times$ \\
 \midrule
-\multirow{4}{*}{Taxi}
-    & THP    & $\mathbf{0.900 \pm 0.001}$ & $\underline{0.917 \pm 0.003}$ & $0.911 \pm 0.002$ \\
-    & RoTHP  & $\underline{0.898 \pm 0.000}$ & $0.916 \pm 0.002$ & $0.907 \pm 0.011$ \\
-    & HoTHP  & $0.897 \pm 0.001$ & $\underline{0.917 \pm 0.003}$ & $\underline{0.915 \pm 0.004}$ \\
-    & NHP    & $\underline{0.898 \pm 0.002}$ & $\mathbf{0.919 \pm 0.001}$ & $\mathbf{0.918 \pm 0.001}$ \\
+\multirow{5}{*}{Taxi}
+    & THP    & $\mathbf{0.899 \pm 0.002}$ & $0.916 \pm 0.003$ & $0.912 \pm 0.004$ \\
+    & RoTHP  & $\underline{0.898 \pm 0.002}$ & $0.915 \pm 0.003$ & $0.909 \pm 0.008$ \\
+    & ALiTHP & $0.885 \pm 0.039$ & $0.910 \pm 0.017$ & $0.911 \pm 0.008$ \\
+    & HoTHP  & $\underline{0.898 \pm 0.002}$ & $\underline{0.918 \pm 0.003}$ & $\underline{0.916 \pm 0.004}$ \\
+    & NHP    & $\underline{0.898 \pm 0.003}$ & $\mathbf{0.918 \pm 0.002}$ & $\mathbf{0.917 \pm 0.002}$ \\
 \midrule
-\multirow{4}{*}{Amazon}
-    & THP    & $\underline{0.308 \pm 0.001}$ & $0.317 \pm 0.003$ & $0.314 \pm 0.006$ \\
-    & RoTHP  & $\underline{0.308 \pm 0.002}$ & $\underline{0.323 \pm 0.002}$ & $\underline{0.320 \pm 0.007}$ \\
-    & HoTHP  & $\mathbf{0.312 \pm 0.001}$ & $\mathbf{0.331 \pm 0.001}$ & $\mathbf{0.340 \pm 0.001}$ \\
-    & NHP    & $0.293 \pm 0.004$ & $0.306 \pm 0.006$ & $0.315 \pm 0.006$ \\
+\multirow{5}{*}{Amazon}
+    & THP    & $\underline{0.311 \pm 0.003}$ & $0.322 \pm 0.004$ & $0.323 \pm 0.008$ \\
+    & RoTHP  & $0.309 \pm 0.002$ & $0.323 \pm 0.003$ & $0.318 \pm 0.007$ \\
+    & ALiTHP & $0.308 \pm 0.002$ & $\underline{0.324 \pm 0.002}$ & $\underline{0.333 \pm 0.003}$ \\
+    & HoTHP  & $\mathbf{0.312 \pm 0.001}$ & $\mathbf{0.331 \pm 0.001}$ & $\mathbf{0.341 \pm 0.002}$ \\
+    & NHP    & $0.295 \pm 0.003$ & $0.308 \pm 0.004$ & $0.317 \pm 0.005$ \\
 \midrule
-\multirow{4}{*}{Stackoverflow}
-    & THP    & $\underline{0.473 \pm 0.001}$ & $\underline{0.466 \pm 0.001}$ & $\underline{0.450 \pm 0.001}$ \\
-    & RoTHP  & $\underline{0.473 \pm 0.004}$ & $0.464 \pm 0.002$ & $0.448 \pm 0.001$ \\
-    & HoTHP  & $\mathbf{0.474 \pm 0.003}$ & $\mathbf{0.466 \pm 0.002}$ & $\mathbf{0.451 \pm 0.001}$ \\
-    & NHP    & $0.469 \pm 0.003$ & $0.462 \pm 0.002$ & $0.445 \pm 0.002$ \\
+\multirow{5}{*}{Stackoverflow}
+    & THP    & $0.473 \pm 0.002$ & $0.465 \pm 0.002$ & $0.450 \pm 0.002$ \\
+    & RoTHP  & $\underline{0.474 \pm 0.003}$ & $0.465 \pm 0.002$ & $0.448 \pm 0.002$ \\
+    & ALiTHP & $\underline{0.474 \pm 0.003}$ & $\underline{0.466 \pm 0.002}$ & $\underline{0.451 \pm 0.002}$ \\
+    & HoTHP  & $\mathbf{0.475 \pm 0.002}$ & $\mathbf{0.467 \pm 0.002}$ & $\mathbf{0.451 \pm 0.001}$ \\
+    & NHP    & $0.469 \pm 0.003$ & $0.462 \pm 0.003$ & $0.445 \pm 0.003$ \\
 \bottomrule
 \end{tabular}
 %}
 \end{table}
 
-Two layers of comparison appear in these tables. The first is the comparison \textit{within the Transformer family} (THP, RoTHP, and HoTHP), which share the same architecture and the same intensity function and differ only in the positional kernel. This is the controlled comparison that isolates the effect of our contribution. The second is the comparison against the NHP, a recurrent model of a different family, included to situate the behavior across architectures.
+Two layers of comparison appear in these tables. The first is the comparison \textit{within the Transformer family} (THP, RoTHP, ALiTHP, and HoTHP), which share the same architecture and the same intensity function and differ only in how the position enters the attention. This is the controlled comparison that isolates the effect of our contribution. The second is the comparison against the NHP, a recurrent model of a different family, included to situate the behavior across architectures.
 
-\textbf{Within the Transformer family.} On Amazon, the HoTHP obtains the best NLL among the three at every factor and, more importantly, it is the only one that keeps improving as the sequence grows: its NLL drops monotonically from $2.263$ at $1\times$ to $2.207$ at $2\times$ and $2.187$ at $5\times$, while the THP and the RoTHP improve at $2\times$ but worsen again at $5\times$, returning to about $2.25$. The type accuracy follows the same trend, rising from $0.312$ to $0.340$, the largest value among all the models. On Taxi, the HoTHP again has the best NLL of the three at every factor and is the most stable in extrapolation: at $5\times$ the RoTHP degrades to $-0.137$ with a very high standard deviation ($\pm 0.148$, a sign that some seeds diverge), while the HoTHP stays at $-0.266 \pm 0.007$. On Stackoverflow the three models are practically tied (differences within the error margin), with the HoTHP slightly ahead in accuracy at every factor; this dataset does not seem to have a temporal structure that separates the positional biases.
+\textbf{Within the Transformer family.} On Amazon, the HoTHP obtains the best NLL among the Transformer models at every factor and, more importantly, it keeps improving as the sequence grows: its NLL drops monotonically from $2.265$ at $1\times$ to $2.209$ at $2\times$ and $2.189$ at $5\times$, while the THP and the RoTHP improve at $2\times$ but worsen again at $5\times$, returning to about $2.25$. The ALiTHP, the other model with a recency bias, shows the same downward trend (from $2.298$ to $2.240$), but it starts from a worse value at $1\times$. The type accuracy of the HoTHP follows the same trend, rising from $0.312$ to $0.341$, the largest value among all the models. On Taxi, the HoTHP again has the best mean NLL of the Transformer models at every factor and is more stable in extrapolation than the RoTHP: at $5\times$ the RoTHP degrades to $-0.194$ with a high standard deviation ($\pm 0.094$, a sign that some seeds diverge), while the HoTHP stays at $-0.252 \pm 0.024$. The THP is also stable on this dataset ($-0.244 \pm 0.015$ at $5\times$), and there its difference to the HoTHP is not significant ($p = 0.080$, Table~\ref{tab:pvalues-reais}). On Stackoverflow the Transformer models are practically tied (differences within the error margin, with the THP slightly ahead in NLL), and the HoTHP is slightly ahead in accuracy at every factor; this dataset does not seem to have a temporal structure that separates the positional biases.
 
-\textbf{Against the NHP.} The NHP obtains the lowest NLL on Taxi and Amazon (on Amazon by a large margin, $\approx 0.64$ against $\approx 2.2$) and is tied with the THP on Stackoverflow. This result is expected and does not contradict our contribution, for two reasons. First, it agrees with the unified benchmark of the area: when all the models are reimplemented with the same likelihood routine, the recurrent NHP is the strongest on several datasets, winning exactly on Taxi and Retweet in the EasyTPP benchmark~\cite{xue_easytpp_2024}, because its continuous-time formulation models the density between events natively. Second, the NLL is only one of the metrics: on type accuracy the HoTHP surpasses the NHP on Amazon ($0.340$ against $0.315$) and on Stackoverflow ($0.451$ against $0.445$), so the advantage of the NHP is restricted to the likelihood. The research question of this work is not whether attention beats recurrence in absolute NLL, but whether changing the positional kernel improves the extrapolation of a Transformer. For that question the relevant comparison is the controlled one above, in which the HoTHP is consistently the best of the three.
+\textbf{Against the ALiTHP.} On the real data, the comparison with the ALiTHP depends on the dataset. On Amazon, the HoTHP and the ALiTHP are the only models whose NLL keeps falling as the sequence grows. The HoTHP has the better NLL at every factor, and also the better accuracy at $5\times$ ($0.341$ against $0.333$). On Taxi, the HoTHP also has the better NLL at every factor. One seed of the ALiTHP (seed 842) trained poorly and made its mean worse, but without this seed the HoTHP is still ahead ($-0.278$ against $-0.266$ at $1\times$). The ALiTHP, in turn, has the lowest RMSE on Taxi (Table~\ref{tab:rmse-reais}). The NLL differences on Amazon and Taxi are significant (Table~\ref{tab:pvalues-reais}). On Stackoverflow the two models are tied. The result on Amazon supports the main idea of this work: a decay with the temporal distance helps the model to extrapolate. The hyperbolic kernel is one way of doing this, but not the only one.
+
+\textbf{Against the NHP.} The NHP obtains the lowest NLL on Taxi and Amazon (on Amazon by a large margin, $\approx 0.61$ against $\approx 2.2$), while on Stackoverflow it is tied with the Transformer models (at $2\times$ and $5\times$ its mean NLL is even the highest of all, but within the error margin). This result is expected and does not contradict our contribution, for two reasons. First, it agrees with the unified benchmark of the area: when all the models are reimplemented with the same likelihood routine, the recurrent NHP is the strongest on several datasets, winning exactly on Taxi and Retweet in the EasyTPP benchmark~\cite{xue_easytpp_2024}, because its continuous-time formulation models the density between events natively. Second, the NLL is only one of the metrics: on type accuracy the HoTHP surpasses the NHP on Amazon ($0.341$ against $0.317$) and on Stackoverflow ($0.451$ against $0.445$), so the advantage of the NHP is restricted to the likelihood. The research question of this work is not whether attention beats recurrence in absolute NLL, but whether changing the positional kernel improves the extrapolation of a Transformer. For that question the relevant comparison is the controlled one above, in which the HoTHP is the most consistent model, with the ALiTHP as its closest competitor.
+
+\textbf{Statistical significance.} Table~\ref{tab:pvalues-reais} shows the Wilcoxon test on the NLL of the real data, in the same format as Table~\ref{tab:pvalues-sinteticos}. On Taxi and Amazon, the advantage of the HoTHP over the THP, the RoTHP, and the ALiTHP is significant ($p < 0.05$) at all the factors, with two exceptions, both against the THP: on Taxi at $5\times$ ($p = 0.080$) and on Amazon at $1\times$ ($p = 0.097$). On Amazon at $1\times$ the two models are in fact almost tied (difference of $-0.002$); the gap opens only as the sequence grows, which is the extrapolation effect we are looking for. Against the NHP the test is never favorable to the HoTHP on these two datasets, as expected from Table~\ref{tab:resultados-reais}. On Stackoverflow the only significant difference is against the RoTHP; against the other models the HoTHP is statistically tied, which agrees with the reading above that this dataset does not separate the positional biases.
+
+\begin{table}[h!]
+\centering
+\caption{$p$-values of the Wilcoxon test comparing the HoTHP with each baseline on the NLL of the real data (one-sided, paired by seed, 10 seeds). $\Delta$ is the mean NLL of the HoTHP minus the baseline, so a negative value means the HoTHP is better.}
+\label{tab:pvalues-reais}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llcccccccc}
+\toprule
+ & & \multicolumn{2}{c}{vs NHP} & \multicolumn{2}{c}{vs THP} & \multicolumn{2}{c}{vs RoTHP} & \multicolumn{2}{c}{vs ALiTHP} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+Dataset & $\rho$ & $\Delta$ & $p$ & $\Delta$ & $p$ & $\Delta$ & $p$ & $\Delta$ & $p$ \\
+\midrule
+\multirow{3}{*}{Taxi}
+    & $1\times$ & $+0.170$ & $1.000$ & $-0.004$ & $0.032$ & $-0.009$ & $0.005$ & $-0.045$ & $0.001$ \\   % N=[10]
+    & $2\times$ & $+0.182$ & $1.000$ & $-0.007$ & $0.010$ & $-0.012$ & $0.005$ & $-0.037$ & $0.001$ \\   % N=[10]
+    & $5\times$ & $+0.207$ & $1.000$ & $-0.008$ & $0.080$ & $-0.058$ & $0.024$ & $-0.048$ & $0.002$ \\   % N=[10]
+\midrule
+\multirow{3}{*}{Amazon}
+    & $1\times$ & $+1.651$ & $1.000$ & $-0.002$ & $0.097$ & $-0.008$ & $0.001$ & $-0.033$ & $0.001$ \\   % N=[10]
+    & $2\times$ & $+1.624$ & $1.000$ & $-0.029$ & $0.001$ & $-0.027$ & $0.001$ & $-0.044$ & $0.001$ \\   % N=[10]
+    & $5\times$ & $+1.598$ & $1.000$ & $-0.059$ & $0.001$ & $-0.061$ & $0.001$ & $-0.051$ & $0.001$ \\   % N=[10]
+\midrule
+\multirow{3}{*}{Stackoverflow}
+    & $1\times$ & $-0.006$ & $0.461$ & $+0.008$ & $0.947$ & $-0.010$ & $0.019$ & $-0.007$ & $0.188$ \\   % N=[10]
+    & $2\times$ & $-0.009$ & $0.500$ & $+0.004$ & $0.812$ & $-0.008$ & $0.010$ & $-0.001$ & $0.577$ \\   % N=[10]
+    & $5\times$ & $-0.018$ & $0.161$ & $+0.008$ & $0.839$ & $-0.016$ & $0.010$ & $+0.008$ & $0.903$ \\   % N=[10]
+\bottomrule
+\end{tabular}
+\end{table}
 
 \textbf{Retweet.} This dataset is treated separately in Section~\ref{sec:ablacao-retweet}, because with raw timestamps the NLL of the three Transformer models overflows numerically (the extreme temporal scale, with intervals of up to 582,928 time units, makes the hyperbolic and trigonometric kernels saturate, as discussed in Section~\ref{sec:estabilidade-numerica}). The ablation in Section~\ref{sec:ablacao-retweet} normalizes the scale and isolates the effect of the kernel.
 
-Figure~\ref{fig:extrapolacao-real-nll} shows the NLL as a function of the extrapolation factor. We omit the NHP from the plot: its much lower NLL on Taxi and Amazon compresses the vertical scale and hides the differences among the Transformer models, which are the focus of the controlled comparison. The NHP values stay in Table~\ref{tab:resultados-reais}. The figure makes the within-family behavior clear: the HoTHP (red) keeps the lowest NLL among the three and the most stable curve, while the RoTHP (blue) shows the widest error band on Taxi at $5\times$ and the only clear divergence on the normalized Retweet.
+Figure~\ref{fig:extrapolacao-real-nll} shows the NLL as a function of the extrapolation factor. We omit the NHP from the plot: its much lower NLL on Taxi and Amazon compresses the vertical scale and hides the differences among the Transformer models, which are the focus of the controlled comparison. The NHP values stay in Table~\ref{tab:resultados-reais}. The figure makes the within-family behavior clear: the HoTHP (red) keeps the lowest NLL among the Transformer models on Taxi and Amazon, with a stable curve, while the RoTHP (blue) shows a wide error band on Taxi at $5\times$. On the normalized Retweet, both the RoTHP and the ALiTHP (orange) diverge at $5\times$.
 
 \begin{figure}[h!]
     \centering
     \captionsetup{width=14cm}
-    \caption[NLL versus extrapolation factor on real data]{\label{fig:extrapolacao-real-nll} NLL (mean $\pm$ standard deviation, 3 seeds) as a function of the extrapolation factor on the real datasets, for the three Transformer models. The NHP is omitted from the plot for readability, since its lower NLL on Taxi and Amazon would compress the scale; its values are in Table~\ref{tab:resultados-reais}. Among the Transformer models, the HoTHP keeps the lowest and most stable NLL in extrapolation.}
+    \caption[NLL versus extrapolation factor on real data]{\label{fig:extrapolacao-real-nll} NLL (mean $\pm$ standard deviation, 10 seeds, except on Retweet, where all the models on the raw data and the HoTHP on the normalized data have 3 seeds) as a function of the extrapolation factor on the real datasets, for the four Transformer models. The NHP is omitted from the plot for readability, since its lower NLL on Taxi and Amazon would compress the scale; its values are in Table~\ref{tab:resultados-reais}. Among the Transformer models, the HoTHP keeps the lowest mean NLL in extrapolation, except on Stackoverflow, where the models are tied, and on the raw Retweet, where all the models collapse.}
     \UFCfig{}{
         \includegraphics[width=14cm]{figuras/fig_real_nll.png}
     }{
     }
 \end{figure}
 
-Figure~\ref{fig:extrapolacao-real-acc} shows the type-prediction accuracy under the same protocol. On Amazon the recency bias of the HoTHP produces a clear and growing advantage: its accuracy rises to $0.340$ at $5\times$, well above the THP and the RoTHP, which stay around $0.31$--$0.32$. On Stackoverflow the HoTHP stays slightly ahead at every factor, and on Taxi the three models are close. As in the NLL plot, the NHP is omitted from the figure to keep the comparison clean within the Transformer family; its accuracy is in Table~\ref{tab:acc-reais}, where the HoTHP also surpasses the NHP on Amazon and Stackoverflow.
+Figure~\ref{fig:extrapolacao-real-acc} shows the type-prediction accuracy under the same protocol. On Amazon the recency bias of the HoTHP produces a clear and growing advantage: its accuracy rises to $0.341$ at $5\times$, well above the THP and the RoTHP, which stay around $0.31$--$0.32$. The ALiTHP also gains accuracy as the sequence grows, reaching $0.333$, but it stays below the HoTHP. On Stackoverflow the HoTHP stays slightly ahead at every factor, and on Taxi the Transformer models are close (the ALiTHP is a bit lower at $1\times$, again because of seed 842). As in the NLL plot, the NHP is omitted from the figure to keep the comparison clean within the Transformer family; its accuracy is in Table~\ref{tab:acc-reais}, where the HoTHP also surpasses the NHP on Amazon and Stackoverflow.
 
 \begin{figure}[h!]
     \centering
     \captionsetup{width=14cm}
-    \caption[Accuracy versus extrapolation factor on real data]{\label{fig:extrapolacao-real-acc} Type-prediction accuracy (mean $\pm$ standard deviation, 3 seeds) as a function of the extrapolation factor on the real datasets, for the three Transformer models (the NHP is in Table~\ref{tab:acc-reais}). On Amazon, the HoTHP shows the clearest and growing advantage as the sequence gets longer.}
+    \caption[Accuracy versus extrapolation factor on real data]{\label{fig:extrapolacao-real-acc} Type-prediction accuracy (mean $\pm$ standard deviation, 10 seeds, except on Retweet, where all the models on the raw data and the HoTHP on the normalized data have 3 seeds) as a function of the extrapolation factor on the real datasets, for the four Transformer models (the NHP is in Table~\ref{tab:acc-reais}). On Amazon, the HoTHP shows the clearest and growing advantage as the sequence gets longer.}
     \UFCfig{}{
         \includegraphics[width=14cm]{figuras/fig_real_acc.png}
     }{
     }
 \end{figure}
 
-Table~\ref{tab:rmse-reais} completes the picture with the RMSE of the next-event time prediction. Unlike the NLL, the RMSE stays close across the models. On Amazon the four models are essentially tied around $0.48$, and the value barely changes with the extrapolation factor. On Stackoverflow the RMSE actually decreases as the sequences get longer (from about $1.8$ at $1\times$ to about $1.46$ at $5\times$). On Taxi the NHP has the lowest RMSE at every factor, and among the Transformer models the HoTHP is the best at $2\times$ and $5\times$. As on the synthetic data, the RMSE does not separate the models the way the NLL does, and no positional kernel is consistently ahead across the datasets. On the real data, then, the strongest result for the HoTHP is the type-prediction accuracy, not the RMSE or the NLL (where the recurrent NHP is the hardest baseline to beat). The HoTHP is the best model on Amazon and Stackoverflow (Table~\ref{tab:acc-reais}), ahead even of the NHP, and within the Transformer family it stays the most consistent of the three across the metrics.
+Table~\ref{tab:rmse-reais} completes the picture with the RMSE of the next-event time prediction. Unlike the NLL, the RMSE stays close across the models. On Amazon the five models are essentially tied around $0.48$, and the value barely changes with the extrapolation factor. On Stackoverflow the RMSE actually decreases as the sequences get longer (from about $1.8$ at $1\times$ to about $1.46$ at $5\times$). On Taxi the ALiTHP has the lowest RMSE at every factor, and the HoTHP is the second best at $2\times$ and $5\times$. As on the synthetic data, the RMSE does not separate the models the way the NLL does, and no positional kernel is consistently ahead across the datasets. On the real data, then, the strongest result for the HoTHP is the type-prediction accuracy, not the RMSE or the NLL (where the recurrent NHP is the hardest baseline to beat). The HoTHP is the best model on Amazon and Stackoverflow (Table~\ref{tab:acc-reais}), ahead even of the NHP, and within the Transformer family it stays the most consistent of the four across the metrics.
 
 \begin{table}[h!]
 \centering
-\caption{RMSE of the next-event time prediction on the real datasets (mean $\pm$ standard deviation, 3 seeds), for the extrapolation factors $1\times$, $2\times$, and $5\times$. Lower is better. The best value in each column is in bold and the second best is underlined.}
+\caption{RMSE of the next-event time prediction on the real datasets (mean $\pm$ standard deviation, 10 seeds), for the extrapolation factors $1\times$, $2\times$, and $5\times$. Lower is better. The best value in each column is in bold and the second best is underlined.}
 \label{tab:rmse-reais}
 %\resizebox{\textwidth}{!}{%
 \begin{tabular}{llccc}
 \toprule
 Dataset & Model & RMSE $1\times$ & RMSE $2\times$ & RMSE $5\times$ \\
 \midrule
-\multirow{4}{*}{Taxi}
-    & THP    & $0.419 \pm 0.027$ & $0.452 \pm 0.055$ & $0.452 \pm 0.043$ \\
-    & RoTHP  & $\underline{0.399 \pm 0.019}$ & $0.405 \pm 0.014$ & $0.457 \pm 0.052$ \\
-    & HoTHP  & $0.414 \pm 0.027$ & $\underline{0.402 \pm 0.030}$ & $\underline{0.431 \pm 0.040}$ \\
-    & NHP    & $\mathbf{0.374 \pm 0.004}$ & $\mathbf{0.380 \pm 0.013}$ & $\mathbf{0.426 \pm 0.013}$ \\
+\multirow{5}{*}{Taxi}
+    & THP    & $0.392 \pm 0.025$ & $0.400 \pm 0.049$ & $\underline{0.420 \pm 0.035}$ \\
+    & RoTHP  & $0.391 \pm 0.017$ & $0.385 \pm 0.023$ & $0.433 \pm 0.057$ \\
+    & ALiTHP & $\mathbf{0.385 \pm 0.010}$ & $\mathbf{0.379 \pm 0.021}$ & $\mathbf{0.401 \pm 0.032}$ \\
+    & HoTHP  & $0.392 \pm 0.023$ & $\underline{0.379 \pm 0.025}$ & $\underline{0.420 \pm 0.039}$ \\
+    & NHP    & $\underline{0.388 \pm 0.016}$ & $0.380 \pm 0.014$ & $0.438 \pm 0.029$ \\
 \midrule
-\multirow{4}{*}{Amazon}
-    & THP    & $0.487 \pm 0.005$ & $0.488 \pm 0.006$ & $0.485 \pm 0.005$ \\
-    & RoTHP  & $\underline{0.486 \pm 0.002}$ & $\underline{0.484 \pm 0.001}$ & $\underline{0.480 \pm 0.001}$ \\
-    & HoTHP  & $0.489 \pm 0.001$ & $0.487 \pm 0.001$ & $0.484 \pm 0.001$ \\
-    & NHP    & $\mathbf{0.486 \pm 0.011}$ & $\mathbf{0.482 \pm 0.013}$ & $\mathbf{0.474 \pm 0.014}$ \\
+\multirow{5}{*}{Amazon}
+    & THP    & $0.489 \pm 0.005$ & $0.491 \pm 0.005$ & $0.487 \pm 0.005$ \\
+    & RoTHP  & $\underline{0.487 \pm 0.002}$ & $0.487 \pm 0.003$ & $0.484 \pm 0.004$ \\
+    & ALiTHP & $0.493 \pm 0.003$ & $0.487 \pm 0.003$ & $\underline{0.483 \pm 0.003}$ \\
+    & HoTHP  & $0.488 \pm 0.003$ & $\underline{0.486 \pm 0.003}$ & $\underline{0.483 \pm 0.003}$ \\
+    & NHP    & $\mathbf{0.484 \pm 0.007}$ & $\mathbf{0.480 \pm 0.009}$ & $\mathbf{0.471 \pm 0.010}$ \\
 \midrule
-\multirow{4}{*}{Stackoverflow}
-    & THP    & $1.799 \pm 0.026$ & $\underline{1.586 \pm 0.030}$ & $\mathbf{1.428 \pm 0.039}$ \\
-    & RoTHP  & $1.808 \pm 0.017$ & $1.614 \pm 0.028$ & $1.481 \pm 0.041$ \\
-    & HoTHP  & $\underline{1.783 \pm 0.010}$ & $1.593 \pm 0.012$ & $1.463 \pm 0.009$ \\
-    & NHP    & $\mathbf{1.772 \pm 0.025}$ & $\mathbf{1.580 \pm 0.025}$ & $\underline{1.460 \pm 0.035}$ \\
+\multirow{5}{*}{Stackoverflow}
+    & THP    & $1.813 \pm 0.048$ & $\underline{1.601 \pm 0.046}$ & $\mathbf{1.447 \pm 0.045}$ \\
+    & RoTHP  & $1.813 \pm 0.039$ & $1.615 \pm 0.038$ & $1.488 \pm 0.041$ \\
+    & ALiTHP & $1.803 \pm 0.040$ & $1.603 \pm 0.032$ & $\underline{1.460 \pm 0.033}$ \\
+    & HoTHP  & $\underline{1.800 \pm 0.037}$ & $1.609 \pm 0.038$ & $1.480 \pm 0.038$ \\
+    & NHP    & $\mathbf{1.781 \pm 0.026}$ & $\mathbf{1.601 \pm 0.022}$ & $1.488 \pm 0.041$ \\
 \bottomrule
 \end{tabular}
 %}
@@ -247,9 +293,9 @@ Dataset & Model & RMSE $1\times$ & RMSE $2\times$ & RMSE $5\times$ \\
 \subsection{Training convergence}
 \label{subsec:convergencia}
 
-Figure~\ref{fig:convergencia} shows the convergence curves of the validation NLL over the 100 training epochs. On the Amazon and Stackoverflow datasets, the three models converge smoothly, with the NLL stabilizing after epoch 50. On Amazon, the curve still shows a slight downward trend in the last 20 epochs, but with a slope below $0.01$ per epoch, which indicates that additional epochs would benefit all the models equally without changing the ranking.
+Figure~\ref{fig:convergencia} shows the convergence curves of the validation NLL over the 100 training epochs, for the THP, the RoTHP, and the HoTHP with 3 seeds ($42$, $142$, and $242$). On the Amazon and Stackoverflow datasets, the three models converge smoothly, with most of the drop in the first 50 epochs. On Amazon, the curve still shows a slight downward trend in the last 20 epochs, but it is very small (less than $0.001$ per epoch for the three models).
 
-On Taxi, the three models end up at the same level (NLL $\approx -0.24$), but they get there in different ways: the RoTHP and the HoTHP reach it around epoch 20, while the THP stays higher for a while and only catches up after about epoch 45. In the first epochs (10 to 20) the seeds disagree a lot for every model, which is normal on a dataset this short. For Retweet we use the normalized version (Section~\ref{sec:ablacao-retweet}), because with the raw timestamps the training breaks down numerically. Once normalized, the three models converge nicely to NLL $\approx -2.1$: the seeds spread out more in the early epochs (10 to 50) and the bands close up after about epoch 55. This smooth convergence, with no collapse, is the visual side of the ablation in Table~\ref{tab:ablacao-retweet}, which shows that normalizing each sequence removes the numerical instability. Apart from Taxi, where the curves are clearly flat by the end, some of these validation curves still show a small downward slope at epoch 100, as already noted for Amazon. A longer training budget could therefore lower the absolute NLL a little, but since all the models share the same fixed budget of 100 epochs and their ordering is already stable well before that point, this does not affect the comparison or the conclusions.
+On Taxi, the three models end up at the same level (NLL $\approx -0.24$), but they get there in different ways: the RoTHP and the HoTHP reach it around epoch 20, while the THP stays higher for a while and only catches up after about epoch 45. In the first epochs (10 to 20) the seeds disagree a lot for every model, which is normal on a dataset this short. For Retweet we use the normalized version (Section~\ref{sec:ablacao-retweet}), because with the raw timestamps the training breaks down numerically. Once normalized, the three models converge nicely to NLL $\approx -2.1$: the seeds spread out more in the early epochs (10 to 50) and the bands close up after about epoch 55. This smooth convergence, with no collapse, is the visual side of the ablation in Table~\ref{tab:ablacao-retweet}, which shows that normalizing each sequence removes the numerical instability. Apart from Taxi, where the curves are clearly flat by the end, some of these validation curves still show a small downward slope at epoch 100, as already noted for Amazon. A longer training budget could therefore lower the absolute NLL a little, but all the models share the same fixed budget of 100 epochs, so the comparison is made under the same conditions.
 
 \begin{figure}[h!]
     \centering
@@ -289,11 +335,11 @@ The normalization consists of dividing all the instants of each sequence by the 
 
 After this operation, the mean interval between events becomes approximately~1 in all the sequences, with the maximum interval reduced from~582,928 to approximately~227. The temporal structure (order of the events, clustering patterns, types) is preserved. Only the numerical scale changes.
 
-We trained the THP, the RoTHP, and the HoTHP on the normalized Retweet with the same hyperparameters (3 seeds, 100 epochs, $L_{\text{train}} = 50$, $L_{5\times} = 250$) and compared with the original results.
+We trained the THP, the RoTHP, the ALiTHP, and the HoTHP on the normalized Retweet with the same hyperparameters (100 epochs, $L_{\text{train}} = 50$, $L_{5\times} = 250$) and compared with the original results of the THP, the RoTHP, and the HoTHP on the raw timestamps (3 seeds; the ALiTHP was not run on the raw data). On the normalized data the THP, the RoTHP, and the ALiTHP use 10 seeds, while the HoTHP uses 5 seeds ($42, 142, \ldots, 442$). The HoTHP is the slowest model on this dataset (Table~\ref{tab:tempo-treino}), and the cloud GPUs we used for the additional seeds became unavailable before its last five runs could be completed.
 
 \begin{table}[h!]
 \centering
-\caption{Ablation: effect of the temporal normalization on Retweet. ``Original (raw)'' uses the raw timestamps; ``Normalized'' uses the timestamps divided by the mean of the gaps. Mean $\pm$ standard deviation (3 seeds). The best value in each column of the normalized block is in bold and the second best is underlined.}
+\caption{Ablation: effect of the temporal normalization on Retweet. ``Original (raw)'' uses the raw timestamps; ``Normalized'' uses the timestamps divided by the mean of the gaps. Mean $\pm$ standard deviation (3 seeds in the raw block; 10 seeds in the normalized block, except the HoTHP with 5 seeds). The best value in each column of the normalized block is in bold and the second best is underlined.}
 \label{tab:ablacao-retweet}
 \begin{tabular}{llcccc}
 \toprule
@@ -304,33 +350,38 @@ Version & Model & NLL $1\times$ & NLL $2\times$ & NLL $5\times$ & Acc $5\times$ 
     & RoTHP  & $15.94$ & $6.7 \times 10^{5}$ & $7.0 \times 10^{5}$ & $0.491$ \\
     & HoTHP  & $15.94$ & $1.2 \times 10^{5}$ & $1.4 \times 10^{5}$ & $0.491$ \\
 \midrule
-\multirow{3}{*}{Normalized}
-    & THP    & $\mathbf{-2.180 \pm 0.008}$ & $\underline{-1.227 \pm 0.053}$ & $\underline{0.039 \pm 0.332}$ & $\underline{0.597 \pm 0.002}$ \\
-    & RoTHP  & $-2.133 \pm 0.021$ & $0.749 \pm 0.618$ & $47.563 \pm 8.703$ & $0.589 \pm 0.002$ \\
-    & HoTHP  & $\underline{-2.139 \pm 0.014}$ & $\mathbf{-1.275 \pm 0.013}$ & $\mathbf{-0.651 \pm 0.013}$ & $\mathbf{0.600 \pm 0.002}$ \\
+\multirow{4}{*}{Normalized}
+    & THP    & $\mathbf{-2.152 \pm 0.045}$ & $\underline{-1.208 \pm 0.079}$ & $\underline{0.874 \pm 3.256}$ & $\underline{0.590 \pm 0.011}$ \\
+    & RoTHP  & $-2.126 \pm 0.081$ & $-0.026 \pm 1.021$ & $23.395 \pm 20.083$ & $0.568 \pm 0.028$ \\
+    & ALiTHP & $-1.537 \pm 0.148$ & $-0.517 \pm 0.161$ & $17.882 \pm 37.181$ & $0.584 \pm 0.012$ \\
+    & HoTHP  & $\underline{-2.144 \pm 0.012}$ & $\mathbf{-1.287 \pm 0.019}$ & $\mathbf{-0.662 \pm 0.021}$ & $\mathbf{0.600 \pm 0.001}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The normalization clearly fixes the numerical collapse. With raw timestamps, the NLL collapses to $\approx 15.9$ already at $1\times$ (the same value for the three models, a clear sign of saturation) and grows to the order of $10^4$--$10^5$ at $5\times$.
+The normalization clearly fixes the numerical collapse. With raw timestamps, the NLL collapses to $\approx 15.9$ already at $1\times$ (the same value for the three models, a clear sign of saturation) and grows to the order of $10^4$--$10^5$ at $5\times$. We kept 3 seeds in this raw block because its only role is to show this collapse: the three models already give the same value at $1\times$, so more seeds would not change the conclusion.
 
 The three models collapse to the same value, which is informative: the problem appears before the kernel matters. On the raw data the intervals reach up to 582,928 time units. Each model turns time into numbers with functions that only work in a limited range (the sinusoidal encoding of the THP, the rotary rotation of the RoTHP, and the hyperbolic kernel of the HoTHP). Numbers this large push all of them out of that range, so the functions either oscillate too fast and become noise, or they saturate. The models then lose track of time and fall back to the same guess, a nearly constant rate. This already happens at $1\times$, at the training length itself, so it is a numerical effect of the timestamp scale, shared by the three models regardless of their kernel.
 
 With normalized timestamps, the NLL at $1\times$ drops to negative values and the training converges across all the seeds.
 
-The difference between the models appears in the extrapolation, as illustrated in Figure~\ref{fig:ablacao-retweet-norm}. The normalized HoTHP obtains NLL $5\times = -0.651 \pm 0.013$, practically invariant between seeds, and it is the only model that keeps a negative NLL in extrapolation. The THP degrades to $\approx 0.04$ (with high variance, $\pm 0.33$) and the RoTHP degrades much more, to $47.6 \pm 8.7$. The type accuracy follows the same pattern: the normalized HoTHP keeps the best Acc $5\times = 0.600 \pm 0.002$, against $0.597$ of the THP and $0.589$ of the RoTHP.
+The difference between the models appears in the extrapolation, as illustrated in Figure~\ref{fig:ablacao-retweet-norm}. The normalized HoTHP obtains NLL $5\times = -0.662 \pm 0.021$, practically invariant between seeds, and it is the only model that keeps a negative mean NLL in extrapolation. The THP degrades to $0.874$ on average, with a very high variance ($\pm 3.256$): most of its seeds stay close to zero, but one of them (seed 842) diverges to $10.6$. The RoTHP and the ALiTHP degrade much more, to $23.4 \pm 20.1$ and $17.9 \pm 37.2$, respectively. The type accuracy follows the same pattern: the normalized HoTHP keeps the best Acc $5\times = 0.600 \pm 0.001$, against $0.590$ of the THP, $0.584$ of the ALiTHP, and $0.568$ of the RoTHP.
+
+The HoTHP has only 5 seeds, so the Wilcoxon test uses these same 5 seeds for all the models. In this case the smallest possible $p$-value is $0.031$, which happens when the HoTHP is better in all the 5 seeds. At $2\times$ and $5\times$, this happens against the THP, the RoTHP, and the ALiTHP. At $1\times$, it happens only against the ALiTHP. So, on Retweet, the advantage of the HoTHP appears in the extrapolation, not at the training length.
+
+The ALiTHP does not work well on the normalized Retweet. It is the worst model at $1\times$ ($-1.537$, against about $-2.14$ for the others), and at $5\times$ some of its seeds diverge (one of them reaches $126.9$). One possible reason, which we did not test, is that its slopes are fixed and do not adapt to the time scale of the data, while the HoTHP learns its decay rate $\theta'$.
 
 \begin{figure}[h!]
     \centering
     \captionsetup{width=14cm}
-    \caption[NLL on the normalized Retweet]{\label{fig:ablacao-retweet-norm} NLL on the normalized Retweet (mean $\pm$ standard deviation, 3 seeds). The figure compares the RoTHP and the HoTHP, the two rotary-kernel models. On the left, the $1\times$ condition (training length): the RoTHP and the HoTHP obtain a similar NLL. On the right, the $5\times$ condition (extrapolation): the HoTHP keeps a stable NLL, while the RoTHP shows high variance due to one seed that diverges.}
+    \caption[NLL on the normalized Retweet]{\label{fig:ablacao-retweet-norm} NLL on the normalized Retweet for the four Transformer models. The bars show the mean over the seeds (10 seeds, 5 for the HoTHP) and the points show each seed. On the left, the $1\times$ condition (training length): the THP, the RoTHP, and the HoTHP obtain a similar NLL, and the ALiTHP is worse. On the right, the $5\times$ condition (extrapolation, symmetric logarithmic scale): the HoTHP keeps a stable and negative NLL across the seeds, while several seeds of the RoTHP and of the ALiTHP diverge.}
     \UFCfig{}{
         \includegraphics[width=14cm]{figuras/fig_ablacao_retweet_norm.png}
     }{
     }
 \end{figure}
 
-These results make it possible to separate the two factors that hurt the performance on Retweet. The primary problem was the numerical scale. The normalization benefits all the models drastically. But even with the scale corrected, the HoTHP surpasses both the THP and the RoTHP in extrapolation, confirming that the recency bias is advantageous on this dataset when the temporal scale allows its calibration. The residual degradation of the RoTHP (NLL $5\times = 47.6$, far from the HoTHP) reinforces the fragility of the oscillatory kernel in extrapolation, also observed in the synthetic data.
+These results make it possible to separate the two factors that hurt the performance on Retweet. The primary problem was the numerical scale. The normalization benefits all the models drastically. But even with the scale corrected, the HoTHP surpasses the THP, the RoTHP, and the ALiTHP in extrapolation, confirming that the recency bias is advantageous on this dataset when the temporal scale allows its calibration. The residual degradation of the RoTHP (NLL $5\times = 23.4$, far from the HoTHP) reinforces the fragility of the oscillatory kernel in extrapolation, also observed in the synthetic data.
 
 \section{Discussion}
 \label{sec:discussao-resultados}
@@ -339,16 +390,16 @@ The results on real data show that the recency bias of the HoTHP is beneficial i
 
 On Amazon, where the HoTHP obtains the best result, the process is self-inhibiting: the intensity grows with the time since the last event. Even so, the recency bias helps, because the immediately previous event is the most relevant for predicting the next one. The exponential decay in the attention correctly captures this relationship of decreasing relevance.
 
-On Stackoverflow, where the three models tie, the intensity is practically constant. A rate that stays flat and does not react to the history points to a process closer to a homogeneous Poisson process, or to a Cox process if the rate varies slowly for reasons external to the events, than to a self-exciting Hawkes process. This indicates a process with little or no temporal memory, in which all the past events are equally (little) informative. The recency bias of the HoTHP does not significantly hurt (the constant intensity shows that the model manages to compensate in the intensity layer), but it also does not help, because there is no temporal structure to exploit.
+On Stackoverflow, where the Transformer models tie, the intensity is practically constant. A rate that stays flat and does not react to the history points to a process closer to a homogeneous Poisson process, or to a Cox process if the rate varies slowly for reasons external to the events, than to a self-exciting Hawkes process. This indicates a process with little or no temporal memory, in which all the past events are equally (little) informative. The recency bias of the HoTHP does not significantly hurt (the constant intensity shows that the model manages to compensate in the intensity layer), but it also does not help, because there is no temporal structure to exploit.
 
-On Retweet, the problem is twofold: the extreme temporal scale causes numerical collapse, and the structure of viral cascades may not align with the exponential decay. The ablation in Section~\ref{sec:ablacao-retweet} separated these two factors and showed that the primary problem was the scale: with normalization, the HoTHP obtains the best result of the whole benchmark (NLL $5\times = -0.651$), with almost zero variance between seeds. The RoTHP, even with normalization, still degrades sharply in the extrapolation (NLL $5\times = 47.6$).
+On Retweet, the problem is twofold: the extreme temporal scale causes numerical collapse, and the structure of viral cascades may not align with the exponential decay. The ablation in Section~\ref{sec:ablacao-retweet} separated these two factors and showed that the primary problem was the scale: with normalization, the HoTHP obtains the best result of the whole benchmark (NLL $5\times = -0.662$), with almost zero variance between seeds. The RoTHP, even with normalization, still degrades sharply in the extrapolation (NLL $5\times = 23.4$), and so does the ALiTHP ($17.9$).
 
 The HoTHP proves more effective when two conditions are satisfied at the same time: (i) the process has short-range temporal memory, so that recent events are more informative than distant ones; and (ii) the scale of the intervals between events allows the parameter $\theta'$ to be calibrated properly during training, without numerical saturation. The Retweet ablation confirms that condition (ii) can be solved by preprocessing, and when it is, the recency bias of the HoTHP proves consistently advantageous.
 
 \subsection{Recency bias and long-range memory}
 \label{subsec:memoria-longo-alcance}
 
-A slower memory is not, in itself, a problem for the HoTHP. Both synthetic scenarios are decaying processes, and the HoTHP wins both at every factor beyond the training length, because the decay rate $\theta'$ is learnable and can be pushed low enough to keep attending to older events. What the slow decay does show is that extrapolation gets harder for every model as the memory lengthens: the NLL of the HoTHP grows by $0.819$ between $1\times$ and $10\times$, against only $0.085$ in the fast decay, with higher variance between seeds ($\pm 0.625$). The HoTHP still keeps the best NLL, with a lead over the baselines slightly wider than in the fast decay. But its curve is less flat, a sign that a single global $\theta'$ calibrated on 50-event sequences is harder to set well when the relevant range extends far beyond training.
+A slower memory is not, in itself, a problem for the HoTHP. Both synthetic scenarios are decaying processes, and the HoTHP beats the NHP, the THP, and the RoTHP in both at every factor beyond the training length (against the ALiTHP it is statistically tied in most cases, as shown in Table~\ref{tab:pvalues-sinteticos}), because the decay rate $\theta'$ is learnable and can be pushed low enough to keep attending to older events. What the slow decay does show is that extrapolation gets harder for every model as the memory lengthens: the NLL of the HoTHP grows by $0.819$ between $1\times$ and $10\times$, against only $0.085$ in the fast decay, with higher variance between seeds ($\pm 0.625$). The HoTHP still keeps the best NLL, with a lead over the baselines slightly wider than in the fast decay. But its curve is less flat, a sign that a single global $\theta'$ calibrated on 50-event sequences is harder to set well when the relevant range extends far beyond training.
 
 The real limit of the recency bias is a different regime. When the dependence is not monotonic, for example when distant events are as informative as recent ones, or when the pattern is periodic, no value of $\theta'$ can help, because the kernel can only decrease with the distance. The \textit{train-short, test-long} protocol also rewards a recency bias almost by construction: local structure is invariant to the sequence length, while a dependency spanning hundreds of events is never seen in a 50-event training and cannot be learned or tested under it. The HoTHP is therefore the right tool for processes whose relevance decays with time, and not for those where the relevant structure is flat or periodic. A natural direction for future work is to combine the recency bias with a mechanism able to retain a few selected distant events, keeping the extrapolation stability without giving up long-range memory.
 
@@ -384,7 +435,9 @@ Retweet (norm) & 34.1 & 34.4 & 83.2 & --- \\
 
 Compared with the THP and the RoTHP, the HoTHP is between $1.07\times$ (Taxi) and $2.44\times$ (normalized Retweet) slower, the overhead being more pronounced on datasets with long sequences, where the computation of the hyperbolic kernel dominates the time per batch. For datasets of moderate length (Taxi, Stackoverflow, Amazon), the additional cost stays around $30\%$ or below. The NHP, the strongest baseline in NLL on these datasets, is also the most expensive model of all: it is $1.3\times$ to $1.5\times$ slower than the HoTHP (for example, 17.7 against 12.2 minutes on Amazon). The recency-bias kernel therefore adds a moderate cost over the other Transformers while remaining cheaper than the recurrent alternative.
 
-This cost, however, is paid only once during training. At inference time, the trained model is applied to sequences that are potentially much longer than the ones seen in training, exactly the extrapolation scenario. In this context, what matters is not the training speed, but whether the model produces valid results. Table~\ref{tab:tempo-inferencia} reports this inference time. The results in Table~\ref{tab:ablacao-retweet} illustrate the point clearly: on the normalized Retweet with $5\times$ extrapolation, the RoTHP obtains NLL $= 47.6 \pm 8.7$, while the HoTHP obtains NLL $= -0.651 \pm 0.013$. Training the RoTHP $2.4\times$ faster only to then obtain unusable results in extrapolation does not constitute a practical advantage.
+The ALiTHP does not appear in Tables~\ref{tab:tempo-treino} and~\ref{tab:tempo-inferencia}. These tables come only from the runs on the A100, one run at a time (Section~\ref{subsec:ambiente-computacional}), and the ALiTHP was added later as a baseline. We planned to measure its times under the same conditions, but in the final stage of this work we could not get an A100 for it. As an indication only, the later runs on a Colab L4 GPU also recorded the training time of each run. On the same seeds ($342$ to $942$), the ALiTHP took between $4\%$ and $6\%$ longer than the THP on Taxi, Stackoverflow, and Amazon (for example, 12.5 against 11.8 minutes on Amazon). This is what we expect, since the ALiTHP keeps the architecture of the THP and only adds a fixed bias to the attention scores. Because several runs shared the same GPU in these runs, the numbers are not comparable with the tables above, so we do not include them there.
+
+This cost, however, is paid only once during training. At inference time, the trained model is applied to sequences that are potentially much longer than the ones seen in training, exactly the extrapolation scenario. In this context, what matters is not the training speed, but whether the model produces valid results. Table~\ref{tab:tempo-inferencia} reports this inference time. The results in Table~\ref{tab:ablacao-retweet} illustrate the point clearly: on the normalized Retweet with $5\times$ extrapolation, the RoTHP obtains NLL $= 23.4 \pm 20.1$, while the HoTHP obtains NLL $= -0.662 \pm 0.021$. Training the RoTHP $2.4\times$ faster only to then obtain unusable results in extrapolation does not constitute a practical advantage.
 
 \begin{table}[h!]
 \centering
