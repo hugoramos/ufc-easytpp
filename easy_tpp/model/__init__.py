@@ -12,6 +12,7 @@ from easy_tpp.model.torch_model.torch_thp import THP as TorchTHP
 from easy_tpp.model.torch_model.torch_rothp import RoTHP as TorchRoTHP
 from easy_tpp.model.torch_model.torch_hothp import HoTHP as TorchHoTHP
 from easy_tpp.model.torch_model.torch_hosahp import HoSAHP as TorchHoSAHP
+from easy_tpp.model.torch_model.torch_alithp import ALiTHP as TorchALiTHP
 
 __all__ = ['TorchBaseModel',
            'TorchNHP',
@@ -27,4 +28,5 @@ __all__ = ['TorchBaseModel',
            'TorchHawkes',
            'TorchRoTHP',
            'TorchHoTHP',
-           'TorchHoSAHP']
+           'TorchHoSAHP',
+           'TorchALiTHP']
